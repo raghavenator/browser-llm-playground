@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { toPixels, type Point } from '../../llm/pixels.ts'
 import { useDoodler } from '../../llm/useModel.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
+import { HowTo } from '../../shared/HowTo.tsx'
 import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { isRight, MAX_STARS, pickWords, ROUNDS, SECONDS, SECONDS_PER_STAR, starsFor, type ChalkStroke, type Look, type Result } from './rules.ts'
@@ -171,9 +172,8 @@ export function DoodleDuel() {
     <main>
       {phase === 'shown' && last!.solved && <Confetti key={results.length} pieces={30} />}
       <header>
-        <div>
+        <div className="head-title">
           <h1>Doodle Duel</h1>
-          <p>Draw the word on the chalkboard. The AI guesses while you're still drawing.</p>
           <ModelBadge model="doodles" />
         </div>
         <div className="head-side">
@@ -184,6 +184,13 @@ export function DoodleDuel() {
 
       <div className="columns">
         <div className="game">
+          <HowTo game="doodles">
+            <ol>
+              <li><strong>Draw the word</strong> on the chalkboard. The clock starts with your first line.</li>
+              <li><strong>The AI guesses while you're still drawing</strong>, so keep going until it gets it.</li>
+              <li><strong>Be quick.</strong> The faster it guesses, the more stars you get. A game is {ROUNDS} doodles.</li>
+            </ol>
+          </HowTo>
           <div className="task">
             <p className="status" aria-live="polite">{status}</p>
             {timed && phase !== 'over' && <span className={`clock ${SECONDS - seconds <= 10 ? 'low' : ''}`} role="timer">{Math.max(0, Math.ceil(SECONDS - seconds))}</span>}

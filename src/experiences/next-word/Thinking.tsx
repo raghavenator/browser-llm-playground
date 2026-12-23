@@ -1,3 +1,4 @@
+import { Demo, Scene } from '../../shared/Demo.tsx'
 import { TEMPERATURES, VOCABULARY, type Temperature } from '../../llm/temperature.ts'
 import type { Question } from '../../llm/writer.ts'
 import { isSame, type Round } from './rules.ts'
@@ -13,18 +14,20 @@ const ABOUT: Record<Temperature, string> = {
   High: 'High temperature evens out the odds, so long shots win more often and stories get strange.',
 }
 
-export function Thinking({ question, round, stage, temperature }: { question?: Question; round?: Round; stage: number; temperature: Temperature }) {
-  if (!question) return (
-    <div className="empty">
-      <p>This is a real language model, only very small: 15 million numbers, learned from simple children's stories. Chatbots write the same way with far bigger models.</p>
-      <ol>
-        <li>It reads the story so far as word pieces.</li>
-        <li>It gives each of its {VOCABULARY.toLocaleString('en')} pieces a chance of coming next.</li>
-        <li>It picks one at random, with likelier pieces winning more often.</li>
-        <li>It adds that piece to the story and starts again. That's all writing is to an AI.</li>
-      </ol>
-    </div>
-  )
+/** What the story writer really expects after "The cat sat on the porch and looked outside. The", in order. */
+const WHEEL: [string, number][] = [['sun', 69], ['sky', 16], ['cat', 7], ['others', 8]]
+const Example = () => (
+  <Demo>
+    <Scene n={0} caption="It reads the story so far."><p className="tale-so-far">The cat sat on the porch and looked outside. The <u>&nbsp;?&nbsp;</u></p></Scene>
+    <Scene n={1} caption={`It gives each of its ${VOCABULARY.toLocaleString('en')} word pieces a chance.`}>
+      <div className="odds-wheel"><i aria-hidden="true" /><ul>{WHEEL.map(([word, chance]) => <li key={word}><strong>{word}</strong> {chance}%</li>)}</ul></div>
+    </Scene>
+    <Scene n={2} caption="It spins the wheel, adds the word, and starts again."><p className="tale-so-far">…outside. The <mark>sun</mark> <b aria-hidden="true">↻</b></p></Scene>
+  </Demo>
+)
+
+export function Thinking({ question, round, stage, temperature, first }: { /** No guess yet, so there's room for the example. */ first: boolean; question?: Question; round?: Round; stage: number; temperature: Temperature }) {
+  if (!question) return <Example />
   const picked = round && stage >= LAST_STAGE ? round.picked : undefined
   // Always show the guess and the pick, even when they are far down the list.
   const shown = round?.options.filter((o, i) => i < 8 || isSame(o, round.guess) || (picked && isSame(o, picked))) ?? []
@@ -39,6 +42,7 @@ export function Thinking({ question, round, stage, temperature }: { question?: Q
         </p>
       </section>
       {!round && <p className="note">The AI has worked out its odds for the next word. Guess to see them.</p>}
+      {!round && first && <Example />}
       {round && stage >= 1 && <section>
         <h3>2. Give every possible next word a chance <small>story model</small></h3>
         <ul className="bars compact odds">

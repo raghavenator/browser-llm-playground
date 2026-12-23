@@ -3,6 +3,7 @@ import { TEMPERATURES, type Temperature } from '../../llm/temperature.ts'
 import { useWriter } from '../../llm/useModel.ts'
 import type { Question, Written } from '../../llm/writer.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
+import { HowTo } from '../../shared/HowTo.tsx'
 import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
@@ -144,9 +145,8 @@ export function NextWord() {
     <main>
       {!revealing && last?.points === MAX_POINTS && <Confetti key={rounds.length} pieces={30} />}
       <header>
-        <div>
+        <div className="head-title">
           <h1>Next Word</h1>
-          <p>The AI writes a story one word at a time. Guess its next word, and your word goes into the story.</p>
           <ModelBadge model="stories" />
         </div>
         <div className="head-side">
@@ -157,6 +157,13 @@ export function NextWord() {
 
       <div className="columns">
         <div className="game">
+          <HowTo game="next-word">
+            <ol>
+              <li><strong>Read the story.</strong> The AI writes it one word at a time, then stops.</li>
+              <li><strong>Guess the word it would write next.</strong> Its favorite scores 3 points, its next two score 2, and the rest of its top ten score 1.</li>
+              <li><strong>Your word goes into the story</strong>, and the AI carries on from there. You get {ROUNDS} guesses.</li>
+            </ol>
+          </HowTo>
           <p className="status" aria-live="polite">{status}</p>
           <ol className="rounds" aria-label="Points for each word">{Array.from({ length: ROUNDS }, (_, i) => {
             const done = rounds[i] && !(revealing && i === rounds.length - 1)
@@ -209,7 +216,7 @@ export function NextWord() {
 
         <aside aria-label="How it's thinking">
           <div className="aside-head"><h2>How it's thinking</h2><SpeedPicker speed={speed} onChange={setSpeed} /></div>
-          <Thinking question={round?.question ?? (phase === 'asking' || phase === 'checking' ? question : undefined)} round={round} stage={stage} temperature={temperature} />
+          <Thinking first={!rounds.length} question={round?.question ?? (phase === 'asking' || phase === 'checking' ? question : undefined)} round={round} stage={stage} temperature={temperature} />
         </aside>
       </div>
       <ModelCard model="stories" game="next-word">

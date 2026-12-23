@@ -1,5 +1,6 @@
+import { Demo, Meter, Scene } from '../../shared/Demo.tsx'
 import { useEffect, useRef } from 'react'
-import { GRID } from '../../llm/pixels.ts'
+import { GRID, toPixels, type Stroke } from '../../llm/pixels.ts'
 import { SURE, type Look } from './rules.ts'
 
 function PixelView({ pixels }: { pixels: Float32Array }) {
@@ -12,18 +13,23 @@ function PixelView({ pixels }: { pixels: Float32Array }) {
   return <canvas ref={ref} width={GRID} height={GRID} className="pixels" role="img" aria-label="Your doodle as the AI sees it, 28 by 28 squares" />
 }
 
+const HEAD: Stroke = Array.from({ length: 25 }, (_, i) => [Math.round(50 + 34 * Math.cos((i * Math.PI) / 12)), Math.round(58 + 30 * Math.sin((i * Math.PI) / 12))])
+const EARS: Stroke[] = [[[22, 40], [20, 8], [42, 29]], [[58, 29], [80, 8], [78, 40]]]
+const CAT = [{ lines: [HEAD], guess: 'circle', emoji: '⚪', chance: 0.85 }, { lines: [HEAD, ...EARS], guess: 'cat', emoji: '🐱', chance: 0.98 }]
+const Example = () => (
+  <Demo>
+    {CAT.map(({ lines, guess, emoji, chance }, i) => (
+      <Scene key={guess} n={i * 2} caption={i ? 'Add ears, and it changes its mind.' : 'Your drawing shrinks to 28 × 28 squares, and it guesses.'}>
+        <div className="look"><svg viewBox="8 0 84 96" aria-hidden="true">{lines.map((l, k) => <polyline key={k} points={l.join(' ')} />)}</svg><b>→</b><PixelView pixels={toPixels(lines)} /><b>→</b>
+          <div className="guess"><span>{emoji}</span>{guess}<Meter value={chance} />{Math.round(chance * 100)}%</div></div>
+      </Scene>
+    ))}
+    <Scene n={4} caption="It compares every look with the 345 things it knows."><p className="things" aria-hidden="true">🍎🚲🦋🌵🏰🐘🎸🏠🔑🌙🐧🍕🚀⭐</p></Scene>
+  </Demo>
+)
+
 export function Thinking({ look, word }: { look?: Look; word: string }) {
-  if (!look) return (
-    <div className="empty">
-      <p>Start drawing and you'll see what the AI sees, live.</p>
-      <ol>
-        <li>Your doodle is shrunk to a grid of just 28 by 28 squares.</li>
-        <li>The AI looks for lines, curves and corners, then how they fit together.</li>
-        <li>It gives each of the 345 things it knows a chance of being your doodle.</li>
-        <li>It looks again as you draw, so every line can change its mind.</li>
-      </ol>
-    </div>
-  )
+  if (!look) return <Example />
   return (
     <>
       <section>

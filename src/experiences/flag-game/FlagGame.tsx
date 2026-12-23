@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
+import { HowTo } from '../../shared/HowTo.tsx'
 import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
@@ -152,9 +153,8 @@ export function FlagGame() {
     <main>
       {outcome === 'won' && <Confetti />}
       <header>
-        <div>
+        <div className="head-title">
           <h1>Flag Describer</h1>
-          <p>{fromMemory ? 'Describe the flag of the country below from memory.' : 'Describe your flag in words.'} The AI can't see it, so it has to draw it and guess.</p>
           <ModelBadge model="minilm" />
         </div>
         <div className="head-side">
@@ -165,6 +165,13 @@ export function FlagGame() {
 
       <div className="columns">
         <div className="game">
+          <HowTo game="flags">
+            <ol>
+              <li><strong>Describe the flag in words.</strong> Colors, stripes, stars and where they go. {fromMemory && 'You only get its name, but you can reveal it for a few points.'}</li>
+              <li><strong>Watch the AI draw it.</strong> It can't see your flag, so it only knows what you tell it.</li>
+              <li><strong>Keep adding details</strong> until it guesses the country. Fewer messages score more.</li>
+            </ol>
+          </HowTo>
           <div className="segments" role="group" aria-label="Game mode">
             {(Object.keys(MODES) as Mode[]).map((m) => <button key={m} aria-pressed={m === mode} onClick={() => changeMode(m)}>{MODES[m]}</button>)}
           </div>

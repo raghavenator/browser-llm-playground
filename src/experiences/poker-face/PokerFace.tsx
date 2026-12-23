@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useFeeler } from '../../llm/useModel.ts'
+import { HowTo } from '../../shared/HowTo.tsx'
 import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
@@ -39,7 +40,6 @@ export function PokerFace() {
   const [stage, setStage] = useState(0)
   const [viewing, setViewing] = useState(0)
   const [best, setBest] = useState(() => Number(localStorage.getItem(BEST)) || 0)
-  const [showHow, setShowHow] = useState(() => !localStorage.getItem(BEST)) // open for new players until their first message
   const [speed, setSpeed] = useSpeed()
   const input = useRef<HTMLTextAreaElement>(null)
   const game = useRef(0) // readings for an abandoned game are ignored
@@ -83,7 +83,6 @@ export function PokerFace() {
       const read = await readMessage(said, hand, feeler)
       if (mine !== game.current) return
       setReads([...reads, read])
-      setShowHow(false)
       setViewing(reads.length)
       setText('')
       setStage(0)
@@ -132,9 +131,8 @@ export function PokerFace() {
     <main>
       {last?.outcome === 'fooled' && !over && <EmojiRain emoji={fake.emoji} />}
       <header>
-        <div>
+        <div className="head-title">
           <h1>Poker Face</h1>
-          <p>Hide how you really feel. Write a message that fools an AI into feeling a different emoji.</p>
           <ModelBadge model="feeler" />
         </div>
         <div className="head-side">
@@ -145,8 +143,8 @@ export function PokerFace() {
 
       <div className="columns">
         <div className="game">
-          <details className="how" open={showHow} onToggle={(e) => setShowHow(e.currentTarget.open)}>
-            <summary>How to play</summary>
+          <HowTo game="poker">
+            <p>Hide how you really feel, and fool an AI into feeling a different emoji.</p>
             <ol>
               <li><strong>Look at your cards.</strong> One is how you really feel. The gold one is the mood to fake.</li>
               <li><strong>Write a message</strong> about the story that sounds like the gold card.</li>
@@ -159,7 +157,7 @@ export function PokerFace() {
                 <li className="nope">“I love this sweater.” <small>Naming a feeling is banned, and so are emojis.</small></li>
               </ul>
             </div>
-          </details>
+          </HowTo>
 
           <div className="felt">
             {!over && <>

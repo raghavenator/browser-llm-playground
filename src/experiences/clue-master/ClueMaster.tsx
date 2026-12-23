@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
+import { HowTo } from '../../shared/HowTo.tsx'
 import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
@@ -106,9 +107,8 @@ export function ClueMaster() {
     <main>
       {outcome === 'won' && <Confetti />}
       <header>
-        <div>
+        <div className="head-title">
           <h1>Clue Master</h1>
-          <p>Get the AI to find your {YOURS} words in {MAX_CLUES} clues. Keep it away from the trap.</p>
           <ModelBadge model="minilm" />
         </div>
         <div className="head-side">
@@ -119,6 +119,13 @@ export function ClueMaster() {
 
       <div className="columns">
         <div className="game">
+          <HowTo game="clues">
+            <ol>
+              <li><strong>Choose some of your words</strong> on the board that have something in common.</li>
+              <li><strong>Give one clue word</strong> that links them. The AI picks the words closest to it in meaning.</li>
+              <li><strong>Get all {YOURS} of your words found</strong> in {MAX_CLUES} clues. If the AI picks the trap, you lose.</li>
+            </ol>
+          </HowTo>
           <p className={`status ${outcome ?? ''}`} aria-live="polite">{status}</p>
           <div className="board" role="group" aria-label="Word board">
             {board.map((c) => (

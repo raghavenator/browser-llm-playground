@@ -1,3 +1,4 @@
+import { Demo, fromLetters, Scene } from '../../shared/Demo.tsx'
 import { VectorStrip } from '../../shared/VectorStrip.tsx'
 import { UNSURE, type Turn } from './rules.ts'
 
@@ -17,19 +18,30 @@ function explain(turn: Turn) {
   return `To MiniLM, ${quote(turn.clue)} is closer to ${quote(last.word)} (${last.score.toFixed(2)})${missed ? ` than to ${quote(missed.word)} (${missed.score.toFixed(2)})` : ' than you might expect'}.`
 }
 
+const OCEAN = fromLetters('LPMLKLWHRILAMQPPJDFMMYHJGTPUKDLUPJONGIKQFGRTLJSMPLNGFJGMGLRKYNLQUNJXLHMOPPNFMKRKKADRPISJJSCARPASKFHYOSENXGNXMODKGOOSQKIPMLLTEFPMXCRLOOJLDPDTEKWLLNENJRKIMFMHRSOMMMRINIJHHPJOSLVTTPLJJOOKUOFQLXQLTTRLLHELYPNJSKIQKTLPJSLEUSAGYCGMHGHSQJLVHQAKYMLMPNQNLCSMFSQNIIJYPICVJIJKMBTTLQPVMKFKQOOQDPLNPOIPMQMWGPKJEOMGALGRJRKRQLQHOKLRAGIMXNTKMPTXROLMOMLGRJKPMQLLNKNTNNSIGNIJLNGIJVPPRSPNHIEOSQUSENAYNLPS')
+/** Words around the clue "ocean": how close MiniLM says they are, and the direction to draw them in. */
+const NEARBY: [string, number, number][] = [['🦈', 0.55, -35], ['🐋', 0.53, 145], ['🍕', 0.36, 190], ['👑', 0.34, 12], ['🎹', 0.33, 160]]
+const around = (score: number, turn: number) => {
+  const far = 40 + (0.55 - score) * 390, a = (turn * Math.PI) / 180
+  return [150 + far * Math.cos(a), 68 + far * Math.sin(a)]
+}
+const Example = () => (
+  <Demo>
+    <Scene n={0} caption="You give a clue."><span className="say">ocean</span></Scene>
+    <Scene n={1} caption="MiniLM turns its meaning into 384 numbers."><VectorStrip vector={OCEAN} /></Scene>
+    <Scene n={2} caption="Words with similar numbers sit closer to your clue.">
+      <svg className="orbit" viewBox="0 0 300 136" role="img" aria-label="Shark and whale are close to ocean. Pizza, crown and piano are far away.">
+        <circle cx="150" cy="68" r="62" />
+        {NEARBY.map(([emoji, score, turn]) => { const [x, y] = around(score, turn); return <g key={emoji}><line x1="150" y1="68" x2={x} y2={y} /><text x={x} y={y}>{emoji}</text></g> })}
+        <text x="150" y="68" className="clue">🌊</text>
+      </svg>
+    </Scene>
+    <Scene n={3} caption="It picks the closest, without knowing which are yours."><div className="picked"><span>🦈</span><span>🐋</span></div></Scene>
+  </Demo>
+)
+
 export function Thinking({ turn, stage }: { turn?: Turn; stage: number }) {
-  if (!turn) return (
-    <div className="empty">
-      <p>Give a clue and you'll see how the AI picks its words.</p>
-      <ol>
-        <li>MiniLM turns your clue into 384 numbers that stand for its meaning.</li>
-        <li>It does the same for every word left on the board.</li>
-        <li>The words are ranked by how close their numbers are to the clue's.</li>
-        <li>The AI picks from the top. It never sees which words are yours.</li>
-      </ol>
-      <p>MiniLM often rates opposites as close, so “hot” may lead it to “ice”.</p>
-    </div>
-  )
+  if (!turn) return <Example />
   const picked = turn.picks.slice(0, Math.max(0, stage - PICKS_FROM)).map((p) => p.word)
   const shown = turn.ranking.slice(0, 8)
   const done = stage >= lastStage(turn)

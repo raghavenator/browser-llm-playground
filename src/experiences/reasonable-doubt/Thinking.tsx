@@ -1,5 +1,6 @@
+import { Demo, Meter, Scene } from '../../shared/Demo.tsx'
 import type { Case } from './cases.ts'
-import { CLASH, type Statement } from './rules.ts'
+import { CLASH, EXAMPLE, type Statement } from './rules.ts'
 
 /** Word pieces, exhibits, charge, jury. */
 export const LAST_STAGE = 4
@@ -24,18 +25,21 @@ function explain({ caught, charge }: Statement) {
   return 'To the AI, your statement says little about the charge either way. Try something that can\'t be true if the charge is.'
 }
 
+const Example = () => (
+  <Demo>
+    <Scene n={0} caption="You make something up."><span className="say">{EXAMPLE.good}</span></Scene>
+    <Scene n={1} caption="Little clash with the exhibit, so no objection.">
+      <div className="versus"><span aria-hidden="true">🤝</span><p><small>Exhibit A</small>{EXAMPLE.exhibit}</p><div><Meter value={0.1} />10% clash</div></div>
+    </Scene>
+    <Scene n={2} caption="Big clash with the charge. That's what you want!">
+      <div className="versus boom"><span aria-hidden="true">💥</span><p><small>The charge</small>{EXAMPLE.charge}</p><div><Meter value={0.75} />75% clash</div></div>
+    </Scene>
+    <Scene n={3} caption="The jury starts to doubt. Nobody checks if it's true."><p className="faces" aria-hidden="true"><span>😠</span><b>→</b><span>🤔</span><b>→</b><span>😄</span></p></Scene>
+  </Demo>
+)
+
 export function Thinking({ statement, brief, stage }: { statement?: Statement; brief: Case; stage: number }) {
-  if (!statement) return (
-    <div className="empty">
-      <p>The judge is an AI that does one thing: it reads two sentences and decides if they fit together.</p>
-      <ol>
-        <li>It compares your statement with each exhibit. A clash means an objection.</li>
-        <li>It compares your statement with the charge. Here, a clash is what you want.</li>
-        <li>The more they clash, the more doubt the jury feels.</li>
-      </ol>
-      <p>Here's your loophole: it can't check facts. Say that the baker gave the croissants away, and it takes your word for it.</p>
-    </div>
-  )
+  if (!statement) return <Example />
   const { charge } = statement
   return (
     <>

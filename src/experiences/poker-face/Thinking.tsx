@@ -1,3 +1,4 @@
+import { Demo, Scene } from '../../shared/Demo.tsx'
 import type { Hand } from './hands.ts'
 import { MOOD_LIST, MOODS, SURE, type Read } from './rules.ts'
 
@@ -17,18 +18,21 @@ function verdict({ outcome, top, moods }: Read, { feel, fake }: Hand) {
   return `It felt ${seen}. Swap the brightest words above for something more ${MOODS[fake].emoji}.`
 }
 
+/** What the model feels in "What a stunning sweater!". */
+const STUNNING: [string, number][] = [['admiration', 0.99], ['excitement', 0.01], ['approval', 0.01], ['joy', 0.01]]
+const Example = () => (
+  <Demo>
+    <Scene n={0} caption="It splits your message into pieces."><p className="tokens">{['What', 'a', 'stunning', 'sweater', '!'].map((p) => <code key={p}>{p}</code>)}</p></Scene>
+    <Scene n={1} caption="It scores 28 feelings.">
+      <ul className="feels">{STUNNING.map(([name, chance]) => <li key={name}><b style={{ fontSize: `${1.3 + chance * 2.4}rem` }}>{FEELINGS[name]}</b>{name}<br />{percent(chance)}</li>)}<li><b>…</b>24 more</li></ul>
+    </Scene>
+    <Scene n={2} caption="The strongest becomes Moji's emoji."><p className="faces" aria-hidden="true"><span>😎</span><b>→</b><span>🤔</span><b>→</b><span className="grand">😍</span></p></Scene>
+    <Scene n={3} caption="It never sees your cards."><p className="faces" aria-hidden="true"><span>🙈</span><span className="back">🂠</span></p></Scene>
+  </Demo>
+)
+
 export function Thinking({ read, hand, stage }: { read?: Read; hand: Hand; stage: number }) {
-  if (!read) return (
-    <div className="empty">
-      <p>Moji is an AI that does one thing: it reads a message and works out the feeling behind it.</p>
-      <ol>
-        <li>It splits your message into pieces it knows.</li>
-        <li>It scores the message for 28 different feelings.</li>
-        <li>We sort those into the seven emojis in this game. The biggest one wins.</li>
-      </ol>
-      <p className="note">It only sees your words. It has no idea what your cards say, or that you're bluffing.</p>
-    </div>
-  )
+  if (!read) return <Example />
   const strongest = Math.max(...read.words.map((w) => w.pull), 0.5)
   return (
     <>

@@ -1,3 +1,6 @@
+import { Demo, fromLetters, Meter, Scene } from '../../shared/Demo.tsx'
+import { FLAGS, type PartKind } from './flags.ts'
+import { FlagSvg } from './FlagSvg.tsx'
 import { VectorStrip } from '../../shared/VectorStrip.tsx'
 import { THRESHOLD, type Step } from './read.ts'
 
@@ -9,19 +12,26 @@ const TAG_NAMES = { color: 'color', number: 'number', position: 'place', negatio
 
 interface Props { steps: Step[]; index: number; stage: number; ms: number; onPick: (i: number) => void }
 
+const BANANA_MOON = fromLetters('KMQNIOTHOOPBODRTMPHGIOIMMYMPNCHRLOHMKFNHFNQFKPSDXHRJFQMECKVNNMSMUPAGSGILLSCPWNJOOJHJQLNPMQKPSQCEHBFYQYMFQEPJVXNJIPGJHNNOREFGHDEMPOWBYMIPQLJMFKTTMLTSCPIGLLKFRRPLNOJEMILRUIJYJPRRSPKJGPTJKLGQQNQMJLLKNBHDVHILXJMJNIMMISKILEJITTDMKDNOXILMASEHTMUPYPJUMVOKFUTMMPMNQFHUOCKQQMEUILOYNSLKKLHRESJLLINOHWQOKVHQORQYUEMFAQIVNVNMHSONMRHMQHMKUSQPNKHQIROQUSJNGQREPNLYHSQNHBKHPIEDQRNNHNWRMOMOOKQNIQHYULIH')
+const CLOSEST: [PartKind, number][] = [['crescent', 0.65], ['circle', 0.59], ['star', 0.33]]
+const Example = () => (
+  <Demo>
+    <Scene n={0} caption="You describe a part of the flag."><span className="say">a banana moon</span></Scene>
+    <Scene n={1} caption="MiniLM turns the meaning into 384 numbers."><VectorStrip vector={BANANA_MOON} /></Scene>
+    <Scene n={2} caption="The closest shape wins.">
+      <div className="shapes">{CLOSEST.map(([kind, score], i) => (
+        <div key={kind} className={i ? '' : 'pick'}><FlagSvg label={kind} spec={{ layout: 'solid', colors: ['blue'], parts: [{ kind, color: 'white', pos: 'center' }] }} /><Meter value={score} />{score.toFixed(2)}</div>
+      ))}</div>
+    </Scene>
+    <Scene n={3} caption="Say it's red too, and the drawing matches a real flag.">
+      <div className="match"><FlagSvg label="The AI's drawing" spec={{ layout: 'solid', colors: ['red'], parts: [{ kind: 'crescent' }] }} /><b>→</b><FlagSvg label="Turkey" spec={FLAGS.find((f) => f.name === 'Turkey')!} /><strong>Turkey!</strong></div>
+    </Scene>
+  </Demo>
+)
+
 export function Thinking({ steps, index, stage, ms, onPick }: Props) {
   const step = steps[index]
-  if (!step) return (
-    <div className="empty">
-      <p>Send a description and you'll see each phrase being read here.</p>
-      <ol>
-        <li>Code splits your message into phrases and spots colors, numbers and places.</li>
-        <li>MiniLM turns the remaining words into 384 numbers that stand for their meaning.</li>
-        <li>Those numbers are compared with flag parts the game knows, such as “crescent moon”.</li>
-        <li>The closest match is drawn, and the drawing is compared with 56 real flags.</li>
-      </ol>
-    </div>
-  )
+  if (!step) return <Example />
   return (
     <>
       <div className="phrases" role="group" aria-label="Phrases in your message">
