@@ -1,7 +1,9 @@
 import type { ComponentType } from 'react'
+import { ClueMaster } from './clue-master/ClueMaster.tsx'
 import { FlagGame } from './flag-game/FlagGame.tsx'
 
-/** Add new games here. Once there are two or more, main.tsx shows a menu. */
+/** Add new games here. main.tsx shows them in the menu; the first is the default. */
 export const EXPERIENCES: { id: string; title: string; Component: ComponentType }[] = [
   { id: 'flags', title: 'Flag Describer', Component: FlagGame },
+  { id: 'clues', title: 'Clue Master', Component: ClueMaster },
 ]

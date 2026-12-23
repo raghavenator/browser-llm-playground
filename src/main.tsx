@@ -10,11 +10,12 @@ function App() {
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
   }, [])
-  const { Component } = EXPERIENCES.find((e) => e.id === id) ?? EXPERIENCES[0]
+  const current = EXPERIENCES.find((e) => e.id === id) ?? EXPERIENCES[0]
+  useEffect(() => { document.title = current.title }, [current])
   return (
     <>
-      {EXPERIENCES.length > 1 && <nav className="menu">{EXPERIENCES.map((e) => <a key={e.id} href={`#${e.id}`}>{e.title}</a>)}</nav>}
-      <Component />
+      <nav className="menu" aria-label="Games">{EXPERIENCES.map((e) => <a key={e.id} href={`#${e.id}`} aria-current={e === current ? 'page' : undefined}>{e.title}</a>)}</nav>
+      <current.Component />
     </>
   )
 }

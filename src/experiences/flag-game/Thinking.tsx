@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { VectorStrip } from '../../shared/VectorStrip.tsx'
 import { THRESHOLD, type Step } from './read.ts'
 
 /** Playback stages for one phrase. Phrases settled by rules skip from 0 to 4. */
@@ -6,19 +6,6 @@ export const LAST_STAGE = 4
 export const nextStage = (step: Step, stage: number) => (stage === 0 && !step.modelInput ? LAST_STAGE : stage + 1)
 
 const TAG_NAMES = { color: 'color', number: 'number', position: 'place', negation: 'not', model: 'for MiniLM', skip: '' }
-
-function VectorStrip({ vector }: { vector: number[] }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const ctx = ref.current!.getContext('2d')!
-    ctx.clearRect(0, 0, 64, 6)
-    vector.forEach((v, i) => {
-      ctx.fillStyle = v > 0 ? `rgba(31,74,168,${Math.min(1, v * 9)})` : `rgba(214,98,28,${Math.min(1, -v * 9)})`
-      ctx.fillRect(i % 64, Math.floor(i / 64), 1, 1)
-    })
-  }, [vector])
-  return <canvas ref={ref} width={64} height={6} className="vector" role="img" aria-label="384 numbers, blue for positive and orange for negative" />
-}
 
 interface Props { steps: Step[]; index: number; stage: number; ms: number; onPick: (i: number) => void }
 

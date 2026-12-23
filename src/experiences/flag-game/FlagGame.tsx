@@ -1,14 +1,14 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
-import { ThemeToggle } from '../../ThemeToggle.tsx'
+import { ModelLoader } from '../../shared/ModelLoader.tsx'
+import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
+import { ThemeToggle } from '../../shared/ThemeToggle.tsx'
 import { FLAGS, type Flag } from './flags.ts'
 import { FlagSvg } from './FlagSvg.tsx'
 import { guessFlags, isSure } from './guess.ts'
 import { EMPTY_DRAFT, prepareConcepts, read, toSpec, type Draft, type Reading } from './read.ts'
 import { LAST_STAGE, nextStage, Thinking } from './Thinking.tsx'
 
-const SPEEDS = { Slow: 1100, Normal: 450, Instant: 0 }
-type Speed = keyof typeof SPEEDS
 const BEST = 'flag-best-streak'
 const MODE = 'flag-mode'
 const MODES = { shown: 'Show the flag', memory: 'From memory' }
@@ -18,7 +18,6 @@ const pickFlag = (not?: Flag) => {
   const pool = FLAGS.filter((f) => f !== not)
   return pool[Math.floor(Math.random() * pool.length)]
 }
-const mb = (n: number) => (n / 1e6).toFixed(0)
 
 export function FlagGame() {
   const { state, load, embed } = useModel(prepareConcepts)
@@ -37,7 +36,7 @@ export function FlagGame() {
   const [outcome, setOutcome] = useState<'won' | 'gave-up'>()
   const [streak, setStreak] = useState(0)
   const [best, setBest] = useState(() => Number(localStorage.getItem(BEST)) || 0)
-  const [speed, setSpeed] = useState<Speed>(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Instant' : 'Normal'))
+  const [speed, setSpeed] = useSpeed()
   const [mode, setMode] = useState<Mode>(() => (localStorage.getItem(MODE) === 'memory' ? 'memory' : 'shown'))
   const [peeked, setPeeked] = useState(false)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -205,16 +204,7 @@ export function FlagGame() {
                   </div>
                 </form>
               ) : (
-                <div className="loader">
-                  {state.status === 'loading' ? <>
-                    <p>{state.progress ? `Loading the AI: ${mb(state.progress.loaded)} of ${mb(state.progress.total)} MB` : 'Starting the AI…'}</p>
-                    <progress max={1} value={state.progress ? state.progress.loaded / state.progress.total : undefined} />
-                  </> : <>
-                    {state.status === 'error' && <p className="error" role="alert">The AI couldn't load: {state.message}. Check your connection and try again.</p>}
-                    <button className="primary" onClick={load}>{state.status === 'error' ? 'Try again' : 'Load the AI (about 30 MB)'}</button>
-                    <p className="note">It downloads once, then runs on your device. What you type stays in your browser.</p>
-                  </>}
-                </div>
+                <ModelLoader state={state} load={load} />
               )}
             </div>
           </section>
@@ -235,9 +225,7 @@ export function FlagGame() {
         <aside aria-label="How it's thinking">
           <div className="aside-head">
             <h2>How it's thinking</h2>
-            <div className="segments small" role="group" aria-label="Playback speed">
-              {(Object.keys(SPEEDS) as Speed[]).map((s) => <button key={s} aria-pressed={s === speed} onClick={() => setSpeed(s)}>{s}</button>)}
-            </div>
+            <SpeedPicker speed={speed} onChange={setSpeed} />
           </div>
           <Thinking steps={steps} index={index} stage={stage} ms={reading?.ms ?? 0}
             onPick={(i) => { if (!playing) { setIndex(i); setStage(LAST_STAGE) } }} />
