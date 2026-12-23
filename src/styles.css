@@ -54,15 +54,15 @@
 }
 
 [data-game=court] {
-  --ink: #2b1a17; --muted: #69524a; --line: #dbc9b4; --card: #fffdf8; --page: #f0e6d8;
-  --field: #937d6d; --filler: #f3eadd; --track: #e6d8c5; --bar: #bda58d; --brass: #b98a2e;
-  --band: #5c1420; --accent: #7d1c2c; --button: #7d1c2c; --accent-soft: #f6d9d4;
-  --display: "IM Fell English SC", Georgia, serif;
+  --ink: #23123f; --muted: #5d4c7c; --line: #23123f; --card: #fff; --page: #ffe48a; --outline: #23123f;
+  --field: #23123f; --filler: #fff3c4; --track: #e9ddff; --bar: #a98be0; --sand: #d5f3ff; --rose: #ffd0d8;
+  --band: #6429d1; --accent: #b3125f; --button: #d1176e; --accent-soft: #ffd3e8; --pop: #ffd21f;
+  --display: Bangers, "Comic Sans MS", system-ui, sans-serif;
 }
 [data-theme=dark][data-game=court] {
-  --ink: #f6ebe0; --muted: #c0a999; --line: #503530; --card: #2b1b19; --page: #1a100f;
-  --field: #8d7166; --filler: #3b2724; --track: #432d29; --bar: #94776a; --brass: #d9ad55;
-  --band: #430e17; --accent: #f2a3a5; --button: #a12a3e; --accent-soft: #5d2630;
+  --ink: #f6f0ff; --muted: #c3b2e6; --line: #8f74cf; --card: #2d1c56; --page: #190e33; --outline: #8f74cf;
+  --field: #a78fdd; --filler: #402a75; --track: #412c74; --bar: #8b70c9; --sand: #17465f; --rose: #6b1f3d;
+  --band: #4a1ca6; --accent: #ff9ccb; --button: #cf1a70; --accent-soft: #6a2059; --pop: #ffd21f;
 }
 
 * { box-sizing: border-box; }
@@ -204,6 +204,7 @@ figcaption strong { color: var(--ink); }
 .rounds li { display: grid; place-items: center; width: 46px; height: 44px; padding-top: 5px; background: var(--track); color: var(--muted); font: 750 1rem var(--display); clip-path: polygon(50% 0, 64% 32%, 99% 36%, 73% 60%, 81% 96%, 50% 77%, 19% 96%, 27% 60%, 1% 36%, 36% 32%); }
 .rounds .now { background: var(--accent); animation: twinkle 1.2s ease-in-out infinite alternate; }
 .rounds .p1 { background: #ffe39a; color: #3d2b00; } .rounds .p2 { background: #ffcb2b; color: #3d2b00; } .rounds .p3 { background: #ff9d1f; color: #2b1700; }
+.rounds .p4 { background: #ff8420; color: #2b1200; } .rounds .p5 { background: #ff6a3d; color: #2b0d00; }
 @keyframes twinkle { from { scale: .86; } }
 .story { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 18px 18px 6px; padding: 26px 30px 26px 44px; min-height: 230px; font: 1.3rem/1.75 Georgia, ui-serif, serif; box-shadow: 5px 5px 0 -1px var(--paper), 5px 5px 0 0 var(--line), 10px 10px 0 -1px var(--paper), 10px 10px 0 0 var(--line), 0 14px 26px var(--shade); margin: 0 10px 12px 0; }
 .story::before { content: ''; position: absolute; inset: 0 auto 0 18px; border-left: 2px dashed var(--line); }
@@ -252,53 +253,86 @@ mark { background: var(--marker); color: inherit; border-radius: 5px; padding: 1
 .trail span { padding: 3px 10px; border-radius: 99px; background: var(--filler); font-size: .925rem; }
 .trail .hit { background: var(--mint); font-weight: 600; }
 
-/* Reasonable Doubt: a wood-panelled courtroom with brass scales. */
-[data-game=court] header::after { height: 16px; background: linear-gradient(#e2b95f, #a8791f) 0 0 / 100% 5px no-repeat, repeating-linear-gradient(90deg, #6d4425 0 16px, #4a2b15 16px 24px); }
-[data-game=court] :is(h1, h2, h3, button, .status, dd) { letter-spacing: 0; font-weight: 400; }
-[data-game=court] h2 { font-size: 1.4rem; } [data-game=court] h3 { font-size: 1.2rem; } [data-game=court] button { font-size: 1.1rem; }
-[data-game=court] .clues button { font-size: 1rem; }
-[data-game=court] .status { font-size: 1.5rem; }
-.brief { position: relative; display: grid; gap: 12px; padding: 22px 24px; background: var(--card); border: 1px solid var(--line); border-top: 6px double var(--brass); border-radius: 4px; box-shadow: 0 6px 18px var(--shade); }
-.brief h2 { font-size: 1.7rem; line-height: 1.2; padding-right: 7.5rem; }
-.stamp { position: absolute; top: 18px; right: 18px; padding: 3px 12px; border: 3px double var(--accent); color: var(--accent); font: 1.1rem var(--display); rotate: 5deg; }
-.the-charge { padding: 10px 16px; border-left: 5px solid var(--accent); background: var(--accent-soft); font: italic 1.3rem/1.4 Georgia, serif; }
-.the-charge span { display: block; font: .9rem var(--body); }
+/* Reasonable Doubt: a comic-book courtroom, with thick outlines, halftone dots and bursts. */
+html[data-game=court] { background: radial-gradient(rgb(255 120 60 / .22) 22%, transparent 24%) 0 0 / 16px 16px, var(--page); }
+html[data-theme=dark][data-game=court] { background: radial-gradient(rgb(160 120 255 / .16) 22%, transparent 24%) 0 0 / 16px 16px, var(--page); }
+[data-game=court] header::after { height: 18px; background: conic-gradient(from -45deg at 50% 100%, var(--band) 90deg, transparent 0) 50% 0 / 36px 18px repeat-x; }
+[data-game=court] :is(h1, h2, h3, button, .status, dd, .menu) { letter-spacing: .035em; font-weight: 400; }
+[data-game=court] h1 { font-size: clamp(2.8rem, 6vw, 4rem); color: var(--pop); text-shadow: 3px 3px 0 #23123f; rotate: -1.5deg; transform-origin: left; }
+[data-game=court] h2 { font-size: 1.6rem; } [data-game=court] h3 { font-size: 1.3rem; } [data-game=court] button { font-size: 1.15rem; }
+[data-game=court] .menu a[aria-current] { font-weight: 400; }
+[data-game=court] .clues button { font-size: 1rem; letter-spacing: 0; }
+[data-game=court] :is(.game button, textarea) { border-width: 2px; }
+[data-game=court] :is(aside, .brief, .how, .clerk, .bench) { border: 3px solid var(--outline); border-radius: 14px; box-shadow: 5px 5px 0 var(--outline); }
+[data-game=court] button.primary { border: 3px solid var(--outline); box-shadow: 3px 3px 0 var(--outline); padding: 8px 20px; font-size: 1.35rem; font-weight: 400; }
+[data-game=court] button.primary:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.brief { position: relative; display: grid; gap: 12px; padding: 20px 22px; background: var(--card); }
+.brief h2 { font-size: 2rem; line-height: 1.1; padding-right: 7rem; }
+.brief > p:not([class]) { padding-right: 6rem; }
+.stamp { position: absolute; top: -16px; left: 18px; padding: 1px 14px; background: var(--pop); border: 3px solid var(--outline); border-radius: 99px; color: #23123f; font: 1.1rem/1.5 var(--display); letter-spacing: .04em; rotate: -3deg; }
+.brief { margin-top: 14px; padding-top: 28px; }
+.sticker { position: absolute; top: -14px; right: 14px; display: grid; place-items: center; width: 100px; height: 100px; border: 3px solid var(--outline); border-radius: 50%; background: radial-gradient(#fff 20%, var(--pop)); font-size: 3.5rem; line-height: 1; rotate: 8deg; animation: pop .35s; }
+.the-charge { padding: 8px 16px 10px; border: 3px solid var(--outline); border-radius: 10px; background: var(--accent-soft); font: 1.6rem/1.25 var(--display); letter-spacing: .03em; }
+.the-charge span { display: block; font: .9rem var(--body); letter-spacing: 0; }
 .exhibits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.exhibits li { position: relative; padding: 12px 14px 12px 32px; background: var(--sand); border: 1px solid var(--line); border-radius: 3px 14px 14px 3px; }
-.exhibits li::before { content: ''; position: absolute; left: 11px; top: 17px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--brass); background: var(--card); }
-.exhibits strong { display: block; font: 1.1rem var(--display); }
+.exhibits li { padding: 10px 14px; background: var(--sand); border: 2px solid var(--outline); border-radius: 10px; rotate: -.8deg; } .exhibits li:nth-child(2) { rotate: .8deg; }
+.exhibits strong { display: block; font: 1.2rem var(--display); letter-spacing: .03em; }
 .exhibits .caught { background: var(--rose); border-color: var(--bad); animation: shake .4s; }
 @keyframes shake { 25% { translate: -5px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
-.ruling { position: absolute; right: 24px; top: 38%; padding: 2px 20px; border: 5px double; border-radius: 6px; background: var(--card); font: 2.6rem/1.3 var(--display); rotate: -9deg; animation: stamp .3s ease-in; }
+@keyframes pop { from { scale: .3; } 70% { scale: 1.12; } }
+.ruling { position: absolute; right: 20px; top: 38%; padding: 2px 22px; border: 5px solid; border-radius: 12px; background: var(--card); font: 3.2rem/1.2 var(--display); letter-spacing: .03em; rotate: -9deg; animation: stamp .3s ease-in; }
 .ruling.won { color: var(--good); } .ruling.lost { color: var(--bad); }
-.bench { display: grid; grid-template-columns: minmax(0, 270px) auto; justify-content: space-between; align-items: center; gap: 20px; }
-.scales { display: block; width: 100%; overflow: visible; }
-.scales path { fill: none; stroke: var(--brass); stroke-width: 6; stroke-linecap: round; }
-.scales .chain { stroke-width: 1.5; } .scales .bowl { fill: var(--brass); stroke: none; } .scales .hub { fill: var(--brass); }
-.scales .beam, .scales .pan { transition: transform .9s cubic-bezier(.3, 1.5, .5, 1); }
-.scales .beam { transform-origin: 160px 34px; }
-.scales text { fill: var(--ink); font: 17px var(--display); }
-.doubt { font: 1.3rem/1.2 var(--display); } .doubt strong { display: block; font-size: 3.2rem; line-height: 1; font-weight: 400; } .doubt span { color: var(--muted); }
-.gavels { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
-.gavels i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--field); color: transparent; font: 700 .85rem/1 var(--body); }
-.gavels .used { background: var(--bad); border-color: var(--bad); color: var(--card); }
+
+.bench { position: relative; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 6px 18px; align-items: center; padding: 14px 18px; background: radial-gradient(rgb(255 255 255 / .28) 22%, transparent 24%) 0 0 / 14px 14px, #58c8ee; }
+[data-theme=dark] .bench { background: radial-gradient(rgb(255 255 255 / .06) 22%, transparent 24%) 0 0 / 14px 14px, #1d5a80; }
+/* What the judge says, in a speech bubble. */
+[data-game=court] .bench .status { position: relative; min-height: 5.4rem; display: grid; align-items: center; padding: 10px 16px; background: var(--card); border: 3px solid var(--outline); border-radius: 18px; font-size: 1.45rem; line-height: 1.2; }
+.bench .status::before { content: ''; position: absolute; left: -11px; top: 50%; width: 16px; height: 16px; background: var(--card); border: solid var(--outline); border-width: 0 0 3px 3px; rotate: 45deg; }
+.judge { display: block; width: 100%; overflow: visible; }
+.judge :is(path, rect, circle) { stroke: #23123f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.judge .bulb { fill: #ff4d6d; } .judge .robe { fill: #3a2272; } .judge .collar { fill: #fff; } .judge .metal { fill: #b9c4dc; } .judge .screen { fill: #1b2350; }
+.judge .wig circle { fill: #fff; } .judge .wig path { fill: none; stroke-width: 2; stroke: #a9b2c9; }
+.judge .eyes circle { fill: #7dffd6; stroke: none; } .judge .stars { fill: var(--pop); stroke: none; }
+.judge .line { fill: none; stroke: #7dffd6; stroke-width: 4; } .judge .line.full { fill: #7dffd6; }
+.judge.angry :is(.line) { stroke: #ff7d8f; } .judge.angry .eyes circle { fill: #ff7d8f; }
+.judge .desk { fill: #a85a2a; } .judge .desk-top { fill: #cf7a3d; } .judge .gavel rect { fill: #8a4520; } .judge .handle { stroke-width: 7; }
+.judge .gavel { transform-origin: 190px 122px; }
+.judge.angry .gavel, .judge.won .gavel { animation: bang .28s 3; } .judge.angry .head { animation: shake .4s; }
+.judge.shocked .head { animation: hop .45s; } .judge.reading .eyes { animation: scan 1s infinite alternate ease-in-out; } .judge.reading .bulb { animation: typing .8s infinite; }
+@keyframes bang { 50% { rotate: 38deg; } } @keyframes hop { 40% { translate: 0 -12px; } } @keyframes scan { from { translate: -6px; } to { translate: 6px; } }
+.jury { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 6px 8px 0; background: #a85a2a; border: 3px solid #23123f; border-bottom-width: 12px; border-radius: 10px; }
+.jury svg { display: block; width: 100%; overflow: visible; }
+.jury svg:not(.yours) { filter: saturate(.35) brightness(.82); }
+.jury .yours { animation: hop .45s; }
+.jury :is(path, circle) { stroke: #23123f; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .jury .line { fill: none; } .jury .dot { fill: #23123f; stroke: none; } .jury .grin { fill: #fff; } .jury .extra { fill: #6429d1; }
+.tally { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; color: #23123f; } [data-theme=dark] .tally { color: #fff; }
+.doubt { font: 1.3rem/1.1 var(--display); letter-spacing: .03em; } .doubt strong { font-size: 2.6rem; font-weight: 400; }
+/* A burst with a spiky outline that pops up, then fades. */
+.pow { position: absolute; z-index: 2; inset: -34px auto auto 50%; translate: -50%; width: min(420px, 100%); aspect-ratio: 1.9; display: grid; place-items: center; pointer-events: none; opacity: 0; animation: pow 1.5s; filter: drop-shadow(5px 5px 0 #23123f); }
+.pow::before { content: ''; position: absolute; inset: 0; background: var(--pop); clip-path: polygon(50% 0, 59% 20%, 74% 5%, 76% 25%, 96% 18%, 88% 38%, 100% 50%, 87% 61%, 97% 82%, 77% 76%, 73% 96%, 59% 80%, 50% 100%, 41% 80%, 26% 95%, 24% 76%, 4% 83%, 13% 61%, 0 50%, 12% 38%, 3% 18%, 24% 25%, 27% 4%, 41% 20%); }
+.pow.bad::before { background: #ff3b57; }
+.pow span { position: relative; font: 400 3.6rem/1 var(--display); letter-spacing: .03em; color: #23123f; rotate: -6deg; } .pow.bad span { color: #fff; text-shadow: 3px 3px 0 #23123f; }
+@keyframes pow { 0% { opacity: 0; scale: .2; } 12% { opacity: 1; scale: 1.15; } 20%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.1; } }
+.gavels { display: flex; align-items: center; gap: 6px; }
+.gavels i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #23123f; background: rgb(255 255 255 / .55); color: transparent; font: 700 .85rem/1 var(--body); }
+.gavels .used { background: #d81e3c; color: #fff; animation: pop .35s; }
 .gavels span { margin-left: 4px; }
-.how { padding: 14px 18px; background: var(--accent-soft); border-radius: 4px; }
-.how summary { cursor: pointer; font: 1.4rem/1.3 var(--display); }
+.how { padding: 14px 18px; background: var(--accent-soft); }
+.how summary { cursor: pointer; font: 1.6rem/1.3 var(--display); }
 .how ol { display: grid; gap: 6px; margin: 10px 0 14px; padding-left: 1.4em; list-style: decimal; }
-.example { display: grid; gap: 8px; padding: 12px 14px; background: var(--card); border-radius: 4px; }
+.example { display: grid; gap: 8px; padding: 12px 14px; background: var(--card); border-radius: 10px; }
 .example ul { display: grid; gap: 6px; }
 .example li { position: relative; padding-left: 1.7em; }
 .example li::before { position: absolute; left: 0; font-weight: 700; }
 .example .yes::before { content: '✓'; color: var(--good); } .example .nope::before { content: '✕'; color: var(--bad); }
 .example small { display: block; color: var(--muted); font-size: .875rem; }
-.clerk { display: grid; gap: 10px; margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--brass); border-radius: 4px; background: var(--card); }
-.clerk strong { font: 1.1rem var(--display); }
+.clerk { display: grid; gap: 10px; margin-top: 14px; padding: 14px 16px; background: var(--filler); }
+.clerk strong { font: 1.3rem var(--display); }
 .ideas { display: flex; flex-wrap: wrap; gap: 8px; }
-.ideas button { padding: 6px 12px; font: 1rem/1.4 var(--body) !important; text-align: left; }
+.ideas button { border-radius: 99px; letter-spacing: 0 !important; padding: 5px 14px; font: 1rem/1.4 var(--body) !important; text-align: left; }
 .ideas button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
 .ideas button:disabled { text-decoration: line-through; }
-.finish button { font: 1rem var(--body) !important; padding: 4px 10px; }
+.finish button { letter-spacing: 0 !important; font: 1rem var(--body) !important; padding: 4px 10px; }
 .struck { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .925rem; } .struck span { color: var(--muted); } .struck s { text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
 .actions.big button { font-size: 1.15rem !important; padding: 10px 20px 12px; }
 code.special { background: none !important; color: var(--muted); padding-inline: 2px; }
@@ -365,7 +399,8 @@ data { text-align: right; font-variant-numeric: tabular-nums; }
   header { flex-direction: column; align-items: stretch; padding: 14px 0 20px; margin-bottom: 38px; } .head-side { justify-content: space-between; }
   .board { gap: 10px 7px; } .card { font-size: .85rem; min-height: 72px; } .rounds li { width: 38px; height: 37px; font-size: .85rem; } .card small { font-size: .75rem; }
   .model { padding: 20px 18px; } .model dd { font-size: 1.2rem; }
-  .exhibits { grid-template-columns: 1fr; } .brief { padding: 18px 16px; } .bench { grid-template-columns: minmax(0, 190px) auto; gap: 14px; }
+  .exhibits { grid-template-columns: 1fr; } .brief { padding: 28px 16px 18px; } .sticker { width: 78px; height: 78px; font-size: 2.6rem; } .brief h2, .brief > p:not([class]) { padding-right: 4.6rem; }
+  .bench { grid-template-columns: 112px minmax(0, 1fr); padding: 12px; gap: 6px 14px; } [data-game=court] .bench .status { font-size: 1.2rem; padding: 8px 12px; } .jury { grid-template-columns: repeat(5, 1fr); justify-items: center; } .jury svg { max-width: 46px; } .pow span { font-size: 2.8rem; }
   .flags { gap: 10px; } .story { padding: 20px 18px 20px 32px; font-size: 1.15rem; min-height: 200px; } .story::before { left: 13px; } aside { padding: 16px; }
   .guesses li { grid-template-columns: 38px 6rem 1fr 2.6rem; gap: 8px; } .bars li { grid-template-columns: 8.5rem 1fr 2.4rem; gap: 8px; }
 }

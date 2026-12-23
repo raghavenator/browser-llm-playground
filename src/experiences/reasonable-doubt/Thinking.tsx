@@ -16,11 +16,11 @@ function Row({ label, detail, value, line, hot }: { label: string; detail?: stri
   )
 }
 
-function explain({ caught, change, charge }: Statement) {
+function explain({ caught, charge }: Statement) {
   if (caught !== undefined) return `It clashed with Exhibit ${letter(caught)}, so the statement doesn\'t count.`
   if (charge.supports > 0.5) return 'To the AI, your statement backs up the charge. The jury leaned the wrong way.'
-  if (change >= 30) return 'To the AI, your statement and the charge can\'t both be true. It never asked whether you were telling the truth.'
-  if (change >= 10) return 'To the AI, your statement makes the charge a little harder to believe.'
+  if (charge.contradicts >= 0.65) return 'To the AI, your statement and the charge can\'t both be true. It never asked whether you were telling the truth.'
+  if (charge.contradicts >= 0.22) return 'To the AI, your statement makes the charge a little harder to believe.'
   return 'To the AI, your statement says little about the charge either way. Try something that can\'t be true if the charge is.'
 }
 

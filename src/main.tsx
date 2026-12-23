@@ -1,7 +1,7 @@
 import '@fontsource-variable/bricolage-grotesque/wght.css'
 import '@fontsource-variable/grandstander/wght.css'
 import '@fontsource-variable/playpen-sans/wght.css'
-import '@fontsource/im-fell-english-sc'
+import '@fontsource/bangers'
 import '@fontsource/cabin-sketch/700.css'
 import '@fontsource/special-elite'
 import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'

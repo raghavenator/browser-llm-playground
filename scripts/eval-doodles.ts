@@ -7,7 +7,7 @@ const EACH = 15
 const fail = (m: string) => { console.log(`PROBLEM: ${m}`); process.exitCode = 1 }
 const words = pickWords()
 if (new Set(words).size !== ROUNDS || pickWords(words).some((w) => words.includes(w))) fail('words repeat')
-if ([5, 15, 25].map(starsFor).join() !== '3,2,1') fail('stars')
+if ([0, 6, 6.1, 12, 15, 24, 25, 30, 30.2].map(starsFor).join() !== '5,5,4,4,3,2,1,1,1') fail('stars')
 if (toPixels([]).some(Boolean) || !toPixels([[[5, 5]]]).some(Boolean)) fail('an empty doodle should be blank and a dot should show')
 
 const fetchDoodles = async (word: string): Promise<Stroke[][]> => {

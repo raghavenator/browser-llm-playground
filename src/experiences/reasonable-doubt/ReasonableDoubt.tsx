@@ -6,7 +6,8 @@ import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
 import { CASES, type Case } from './cases.ts'
 import { advice, DENIAL_EXAMPLES, EXAMPLE, makeStatement, MAX_OBJECTIONS, MAX_STATEMENTS, START_DOUBT, statementProblem, verdict, type Statement } from './rules.ts'
-import { Scales } from './Scales.tsx'
+import { Judge, type Mood } from './Judge.tsx'
+import { Jury } from './Jury.tsx'
 import { LAST_STAGE, letter, Thinking } from './Thinking.tsx'
 
 const WINS = 'reasonable-doubt-wins', STREAK = 'reasonable-doubt-best-streak'
@@ -22,6 +23,9 @@ const reaction = (s: Statement) => s.caught !== undefined ? `Objection! That cla
   : s.change >= 20 ? 'The jury murmurs. They\'re starting to wonder.'
   : s.change >= 8 ? 'One juror raises an eyebrow.'
   : 'The jury looks confused. What does that have to do with it?'
+
+/** The comic burst over the courtroom after a ruling. */
+const burst = (s: Statement) => s.caught !== undefined ? 'Objection!' : s.charge.supports > 0.5 ? 'Yikes!' : s.change >= 38 ? 'Gasp!' : s.change >= 20 ? 'Oooh!' : ''
 
 export function ReasonableDoubt() {
   const { state, load, judge } = useJudge()
@@ -43,7 +47,7 @@ export function ReasonableDoubt() {
   const seen = useRef([brief.id])
   const trial = useRef(0) // rulings for an abandoned case are ignored
 
-  // While a ruling plays back, the scales and objections wait for it.
+  // While a ruling plays back, the jury and objections wait for it.
   const ruled = playing ? statements.slice(0, -1) : statements
   const doubt = ruled.at(-1)?.doubt ?? START_DOUBT
   const objections = ruled.filter((s) => s.caught !== undefined).length
@@ -122,6 +126,10 @@ export function ReasonableDoubt() {
     : last ? reaction(last)
     : brief.question
 
+  const mood: Mood = playing || busy ? 'reading' : outcome === 'won' ? 'won' : outcome === 'lost' ? 'angry' : !last ? 'calm'
+    : last.caught !== undefined ? 'angry' : last.charge.supports > 0.5 ? 'smug' : last.change >= 20 ? 'shocked' : 'bored'
+  const pow = !playing && !busy && last && !outcome ? burst(last) : ''
+
   return (
     <main>
       {outcome === 'won' && <Confetti />}
@@ -157,6 +165,7 @@ export function ReasonableDoubt() {
           </details>
           <article className="brief">
             <p className="stamp">{brief.kind}</p>
+            <span className="sticker" aria-hidden="true">{brief.emoji}</span>
             <h2>The case of {brief.client}</h2>
             <p>{brief.story}</p>
             <p className="the-charge"><span>The charge</span>{brief.charge}</p>
@@ -167,13 +176,15 @@ export function ReasonableDoubt() {
           </article>
 
           <div className="bench">
-            <Scales doubt={doubt} />
-            <div>
+            <Judge mood={mood} />
+            <p className={`status ${outcome ?? ''}`} aria-live="polite">{status}</p>
+            <Jury doubt={doubt} />
+            {pow && <b key={statements.length} className={`pow ${last?.caught !== undefined ? 'bad' : ''}`} aria-hidden="true"><span>{pow}</span></b>}
+            <div className="tally">
               <p className="doubt"><strong>{doubt}%</strong> doubt <span>(100% wins)</span></p>
               <p className="gavels" role="img" aria-label={`${objections} of ${MAX_OBJECTIONS} objections`}>{Array.from({ length: MAX_OBJECTIONS }, (_, i) => <i key={i} className={i < objections ? 'used' : ''}>✕</i>)}<span>objections</span></p>
             </div>
           </div>
-          <p className={`status ${outcome ?? ''}`} aria-live="polite">{status}</p>
 
           {outcome ? <div className="actions big">
               <button className="primary" autoFocus onClick={nextCase}>Next case</button>
@@ -217,7 +228,7 @@ export function ReasonableDoubt() {
         </aside>
       </div>
       <ModelCard model="judge" game="court">
-        <strong>Here,</strong> it makes every ruling by itself, and it can be fooled: it sometimes misses a lie or objects to a fair point. Ordinary code bans words, moves the scales and picks what the court says. Every client is made up, and none of this is legal advice.
+        <strong>Here,</strong> it makes every ruling by itself, and it can be fooled: it sometimes misses a lie or objects to a fair point. Ordinary code bans words, moves the jury and picks what the court says. Every client is made up, and none of this is legal advice.
       </ModelCard>
     </main>
   )

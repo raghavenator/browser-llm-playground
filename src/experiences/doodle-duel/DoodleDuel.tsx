@@ -4,10 +4,10 @@ import { useDoodler } from '../../llm/useModel.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
 import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
-import { isRight, MAX_STARS, pickWords, ROUNDS, SECONDS, starsFor, type ChalkStroke, type Look, type Result } from './rules.ts'
+import { isRight, MAX_STARS, pickWords, ROUNDS, SECONDS, SECONDS_PER_STAR, starsFor, type ChalkStroke, type Look, type Result } from './rules.ts'
 import { Thinking } from './Thinking.tsx'
 
-const BEST = 'doodle-duel-best'
+const BEST = 'doodle-duel-best-of-30' // older scores were out of 18
 const WIDTH = 400, HEIGHT = 300
 const CHALKS = { White: '#f7f5ec', Yellow: '#ffe27a', Pink: '#ffa9c0', Blue: '#9fd8ff', Green: '#a9ecb4' }
 const NEXT_AFTER = 4000
@@ -163,7 +163,7 @@ export function DoodleDuel() {
     : guess.chance > 0.6 ? `I'm pretty sure: ${guess.name}.` : guess.chance > 0.25 ? `Could it be… ${guess.name}?` : `Hmm… ${guess.name}?`
   const status = !ready ? 'Load the AI, then start drawing.'
     : phase === 'over' ? `All done: ${results.filter((r) => r.solved).length} of ${ROUNDS} doodles guessed${timed ? `, ${score} of ${ROUNDS * MAX_STARS} stars` : ''}.`
-    : phase === 'shown' ? (last!.solved ? `Got it${timed ? ` in ${count(Math.max(1, Math.round(last!.seconds)), 'second')}. ${starText(last!.stars)}!` : '!'}` : `The word was “${last!.word}”.`)
+    : phase === 'shown' ? (last!.solved ? `Got it${timed ? ` in ${count(Math.max(1, Math.round(last!.seconds)), 'second')}. ${last!.stars} out of ${MAX_STARS} stars!` : '!'}` : `The word was “${last!.word}”.`)
     : <>Draw <strong className="word-to-draw">{word}</strong></>
   const viewed = viewing === undefined ? undefined : results[viewing]
 
@@ -219,6 +219,7 @@ export function DoodleDuel() {
               <button type="button" aria-pressed={!timed} onClick={() => changeTimed(false)}>No timer</button>
             </div>
           </div>
+          <p className="note">{timed ? `Stars are for speed: ${MAX_STARS} if the AI guesses within ${SECONDS_PER_STAR} seconds, then one fewer every ${SECONDS_PER_STAR} seconds.` : 'With no timer, each doodle the AI guesses earns 1 star.'}</p>
           {error && <p className="error" role="alert">{error}</p>}
 
           {results.length > 0 && <section>

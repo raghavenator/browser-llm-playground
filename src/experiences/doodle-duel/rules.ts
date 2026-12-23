@@ -2,7 +2,7 @@ import type { Sight } from '../../llm/doodler.ts'
 import type { Stroke } from '../../llm/pixels.ts'
 
 export const ROUNDS = 6
-export const MAX_STARS = 3
+export const MAX_STARS = 5
 export const SECONDS = 30
 /** The AI must be at least this sure, so a lucky dot doesn't win. */
 export const SURE = 0.25
@@ -15,7 +15,9 @@ export const pickWords = (last: string[] = []) => {
   return Array.from({ length: ROUNDS }, () => left.splice(Math.floor(Math.random() * left.length), 1)[0])
 }
 export const isRight = (sight: Sight, word: string) => sight.top[0].name === word && sight.top[0].chance >= SURE
-export const starsFor = (seconds: number) => (seconds <= 10 ? 3 : seconds <= 20 ? 2 : 1)
+/** One star fewer for every 6 seconds the AI needs, down to 1. */
+export const SECONDS_PER_STAR = SECONDS / MAX_STARS
+export const starsFor = (seconds: number) => Math.max(1, MAX_STARS + 1 - Math.max(1, Math.ceil(seconds / SECONDS_PER_STAR)))
 
 export interface ChalkStroke { color: string; points: Stroke }
 export interface Look extends Sight { pixels: Float32Array; /** Each favorite guess, in order. */ trail: string[] }
