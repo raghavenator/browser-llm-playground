@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { ClueMaster } from './clue-master/ClueMaster.tsx'
+import { DoodleDuel } from './doodle-duel/DoodleDuel.tsx'
 import { FlagGame } from './flag-game/FlagGame.tsx'
 import { NextWord } from './next-word/NextWord.tsx'
 
@@ -8,4 +9,5 @@ export const EXPERIENCES: { id: string; title: string; Component: ComponentType 
   { id: 'flags', title: 'Flag Describer', Component: FlagGame },
   { id: 'clues', title: 'Clue Master', Component: ClueMaster },
   { id: 'next-word', title: 'Next Word', Component: NextWord },
+  { id: 'doodles', title: 'Doodle Duel', Component: DoodleDuel },
 ]

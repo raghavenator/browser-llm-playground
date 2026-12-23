@@ -11,6 +11,11 @@ const MODELS = {
     kind: 'Text generator', size: '16 MB', parameters: '15.2 million', smaller: '11,500',
     about: 'A language model that writes one word piece at a time, the same way chatbots do. It uses the Llama 2 design, shrunk down and trained only on simple children\'s stories. That\'s why it can tell a story but can\'t answer questions.',
   },
+  doodles: {
+    name: 'MobileViT', full: 'quickdraw-mobilevit-small', url: 'https://huggingface.co/Xenova/quickdraw-mobilevit-small',
+    kind: 'Image classifier', size: '11 MB', parameters: '5.2 million', smaller: '33,000',
+    about: 'An image model, not a language model. It looks at a tiny picture and says which of 345 things it shows. It learned from doodles that people drew for Google\'s game Quick, Draw!, and it uses the same kind of attention that powers chatbots.',
+  },
 }
 type Name = keyof typeof MODELS
 
@@ -21,7 +26,7 @@ export function ModelBadge({ model }: { model: Name }) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     document.getElementById(`about-${model}-${document.documentElement.dataset.game}`)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
   }
-  return <button type="button" className="badge" onClick={show}>Runs on {name}, a {size} AI ↓</button>
+  return <button type="button" className="badge" onClick={show}>Runs on {name}, {size.startsWith('11') ? 'an' : 'a'} {size} AI ↓</button>
 }
 
 /** What the model is, how small it is, and (as children) what it does in this game. */

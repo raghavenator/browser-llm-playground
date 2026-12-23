@@ -1,5 +1,6 @@
 import '@fontsource-variable/bricolage-grotesque/wght.css'
 import '@fontsource-variable/grandstander/wght.css'
+import '@fontsource/patrick-hand'
 import '@fontsource/special-elite'
 import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'

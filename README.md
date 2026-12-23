@@ -8,12 +8,15 @@ Small AI games that run entirely in the browser. No server, no API keys.
 
 **Next Word**: a 15M-parameter story writer (`llama2.c-stories15M`, 16 MB) writes a story and stops before a word. Guess the word it would choose and see its real odds; your word goes into the story and the AI carries on from it. A temperature setting changes how adventurous it is.
 
+**Doodle Duel**: draw a word on a chalkboard while a 5M-parameter image model (`quickdraw-mobilevit-small`, 11 MB) guesses live.
+
 ```
 npm install
 npm run dev     # play locally
 npm run eval    # check how well flag descriptions are read
 npm run eval:clues    # check how well MiniLM follows clues
 npm run eval:next     # play Next Word automatically and check the odds
+npm run eval:doodles  # check Doodle Duel's words on real doodles (downloads samples)
 npm run build   # static site in dist/
 ```
 
@@ -26,6 +29,8 @@ npm run build   # static site in dist/
 - `src/experiences/clue-master/rules.ts`: Clue Master's rules and word list
 - `src/llm/writer.ts`: writes stories, picks where to stop and works out the odds of whole words
 - `src/experiences/next-word/rules.ts`: Next Word's scoring and story openings
+- `src/llm/doodler.ts`, `src/llm/pixels.ts`: guess doodles, and shrink them to what the model sees
+- `src/experiences/doodle-duel/rules.ts`: Doodle Duel's words and scoring
 
 ## Publishing
 Push to `main` on GitHub, then set Settings > Pages > Source to "GitHub Actions".
