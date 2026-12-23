@@ -27,7 +27,10 @@ header p, .note, figcaption { color: var(--muted); }
 dl { display: flex; gap: 20px; text-align: right; }
 dt { font-size: .8rem; color: var(--muted); }
 dd { font-size: 1.4rem; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.menu { display: flex; gap: 4px 20px; flex-wrap: wrap; max-width: 1240px; margin: auto; padding: 14px 20px 0; }
+[hidden] { display: none; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1240px; margin: auto; padding: 12px 20px 0; }
+.top button { padding: 4px 10px; font-size: .85rem; white-space: nowrap; }
+.menu { display: flex; gap: 4px 20px; flex-wrap: wrap; }
 .menu a { color: var(--muted); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
 .menu a:hover { color: var(--ink); }
 .menu a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--accent); }

@@ -2,7 +2,6 @@ import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from '
 import { useModel } from '../../llm/useModel.ts'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
-import { ThemeToggle } from '../../shared/ThemeToggle.tsx'
 import { FLAGS, type Flag } from './flags.ts'
 import { FlagSvg } from './FlagSvg.tsx'
 import { guessFlags, isSure } from './guess.ts'
@@ -20,7 +19,9 @@ const pickFlag = (not?: Flag) => {
 }
 
 export function FlagGame() {
-  const { state, load, embed } = useModel(prepareConcepts)
+  const { state, load, embed } = useModel()
+  // Read the example phrases early, so the first message isn't slower.
+  useEffect(() => { if (state.status === 'ready') prepareConcepts(embed).catch(() => {}) }, [state.status])
   const [target, setTarget] = useState(() => pickFlag())
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [messages, setMessages] = useState<string[]>([])
@@ -153,7 +154,7 @@ export function FlagGame() {
           <p>{fromMemory ? 'Describe the flag of the country below from memory.' : 'Describe your flag in words.'} The AI can't see it, so it has to draw it and guess.</p>
         </div>
         <div className="head-side">
-        <ThemeToggle />
+        <button type="button" disabled={busy} onClick={() => reset(pickFlag(target))}>↻ New flag</button>
         <dl><div><dt>Streak</dt><dd>{streak}</dd></div><div><dt>Best</dt><dd>{best}</dd></div></dl>
         </div>
       </header>
@@ -166,7 +167,7 @@ export function FlagGame() {
           <div className="flags">
             <figure><figcaption>Your flag: <strong>{target.name}</strong></figcaption>
               {hidden ? <button className="flag cover" onClick={() => { setPeeked(true); input.current?.focus() }}>Reveal flag<small>costs {PEEK_COST} points</small></button>
-                : <FlagSvg spec={target} label="The flag to describe" />}
+                : <FlagSvg key={target.name} spec={target} label="The flag to describe" />}
             </figure>
             <figure><figcaption>The AI's drawing</figcaption>
               {messages.length ? <FlagSvg spec={spec} label="What the AI has drawn so far" /> : <div className="flag blank">Nothing yet</div>}
@@ -213,7 +214,7 @@ export function FlagGame() {
             <h2>Top guesses</h2>
             <ol>{guesses.slice(0, 3).map((g) => (
               <li key={g.flag.name}>
-                {hidden ? <span className="flag unseen" /> : <FlagSvg spec={g.flag} label="" />}
+                {hidden ? <span className="flag unseen" /> : <FlagSvg key={g.flag.name} spec={g.flag} label="" />}
                 <span>{g.flag.name}</span>
                 <div className="bar"><b style={{ width: `${g.confidence * 100}%` }} /></div>
                 <data value={g.confidence}>{Math.round(g.confidence * 100)}%</data>

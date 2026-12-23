@@ -2,17 +2,15 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
-import { ThemeToggle } from '../../shared/ThemeToggle.tsx'
 import { clueProblem, MAX_CLUES, newBoard, takeTurn, YOURS, type Turn } from './rules.ts'
 import { lastStage, PICKS_FROM, Thinking } from './Thinking.tsx'
 
 const WINS = 'clue-master-wins', BEST = 'clue-master-best'
 const ROLE_NAMES = { yours: 'Yours', neutral: 'Neutral', trap: 'Trap' }
-const noWarmUp = async () => {}
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export function ClueMaster() {
-  const { state, load, embed } = useModel(noWarmUp)
+  const { state, load, embed } = useModel()
   const [board, setBoard] = useState(() => newBoard())
   const [turns, setTurns] = useState<Turn[]>([])
   const [selected, setSelected] = useState<string[]>([])
@@ -79,6 +77,7 @@ export function ClueMaster() {
   }
 
   function restart() {
+    setPlaying(false)
     setBoard(newBoard())
     setTurns([])
     setViewing(0)
@@ -109,7 +108,7 @@ export function ClueMaster() {
           <p>Get the AI to find your {YOURS} words in {MAX_CLUES} clues. Keep it away from the trap.</p>
         </div>
         <div className="head-side">
-          <ThemeToggle />
+          <button type="button" disabled={busy} onClick={restart}>↻ New board</button>
           <dl><div><dt>Wins</dt><dd>{wins}</dd></div><div><dt>Fewest clues</dt><dd>{best || '–'}</dd></div></dl>
         </div>
       </header>
@@ -128,7 +127,7 @@ export function ClueMaster() {
             ))}
           </div>
 
-          {outcome ? <button className="primary" autoFocus onClick={restart}>New board</button>
+          {outcome ? <button className="primary" autoFocus onClick={restart}>Play again</button>
           : state.status !== 'ready' ? <ModelLoader state={state} load={load} />
           : <form onSubmit={send}>
               <div className="write">
