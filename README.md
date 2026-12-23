@@ -10,6 +10,8 @@ Small AI games that run entirely in the browser. No server, no API keys.
 
 **Doodle Duel**: draw a word on a chalkboard while a 5M-parameter image model (`quickdraw-mobilevit-small`, 11 MB) guesses live.
 
+**Reasonable Doubt**: defend absurd fictional clients in front of an AI judge (`mobilebert-uncased-mnli`, 27 MB) that checks whether sentences contradict each other, but not whether they're true.
+
 ```
 npm install
 npm run dev     # play locally
@@ -17,6 +19,7 @@ npm run eval    # check how well flag descriptions are read
 npm run eval:clues    # check how well MiniLM follows clues
 npm run eval:next     # play Next Word automatically and check the odds
 npm run eval:doodles  # check Doodle Duel's words on real doodles (downloads samples)
+npm run eval:court    # check that sly defenses work and lies get caught
 npm run build   # static site in dist/
 ```
 
@@ -31,6 +34,8 @@ npm run build   # static site in dist/
 - `src/experiences/next-word/rules.ts`: Next Word's scoring and story openings
 - `src/llm/doodler.ts`, `src/llm/pixels.ts`: guess doodles, and shrink them to what the model sees
 - `src/experiences/doodle-duel/rules.ts`: Doodle Duel's words and scoring
+- `src/llm/judge.ts`: decides whether two sentences support or contradict each other
+- `src/experiences/reasonable-doubt/cases.ts`: the cases; add new ones here
 
 ## Publishing
 Push to `main` on GitHub, then set Settings > Pages > Source to "GitHub Actions".

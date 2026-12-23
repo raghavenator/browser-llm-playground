@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useJudge } from '../../llm/useModel.ts'
+import { Confetti } from '../../shared/Confetti.tsx'
+import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
+import { ModelLoader } from '../../shared/ModelLoader.tsx'
+import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
+import { CASES, type Case } from './cases.ts'
+import { DENIAL_EXAMPLES, makeStatement, MAX_OBJECTIONS, MAX_STATEMENTS, START_DOUBT, statementProblem, verdict, type Statement } from './rules.ts'
+import { Scales } from './Scales.tsx'
+import { LAST_STAGE, letter, Thinking } from './Thinking.tsx'
+
+const WINS = 'reasonable-doubt-wins', STREAK = 'reasonable-doubt-best-streak'
+
+/** A random case, leaving out the ones seen most recently. */
+function pickCase(seen: string[]): Case {
+  const recent = seen.slice(-(CASES.length - 3)), fresh = CASES.filter((c) => !recent.includes(c.id))
+  return fresh[Math.floor(Math.random() * fresh.length)]
+}
+const reaction = (s: Statement) => s.caught !== undefined ? `Objection! That clashes with Exhibit ${letter(s.caught)}.`
+  : s.charge.supports > 0.5 ? 'Your client puts their head in their hands. That helped the other side.'
+  : s.change >= 38 ? 'The jury gasps! What a defense.'
+  : s.change >= 20 ? 'The jury murmurs. They\'re starting to wonder.'
+  : s.change >= 8 ? 'One juror raises an eyebrow.'
+  : 'The jury looks confused. What does that have to do with it?'
+
+export function ReasonableDoubt() {
+  const { state, load, judge } = useJudge()
+  const [brief, setBrief] = useState(() => pickCase([]))
+  const [statements, setStatements] = useState<Statement[]>([])
+  const [text, setText] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [stage, setStage] = useState(0)
+  const [viewing, setViewing] = useState(0)
+  const [wins, setWins] = useState(() => Number(localStorage.getItem(WINS)) || 0)
+  const [streak, setStreak] = useState(0)
+  const [best, setBest] = useState(() => Number(localStorage.getItem(STREAK)) || 0)
+  const [speed, setSpeed] = useSpeed()
+  const input = useRef<HTMLTextAreaElement>(null)
+  const seen = useRef([brief.id])
+  const trial = useRef(0) // rulings for an abandoned case are ignored
+
+  // While a ruling plays back, the scales and objections wait for it.
+  const ruled = playing ? statements.slice(0, -1) : statements
+  const doubt = ruled.at(-1)?.doubt ?? START_DOUBT
+  const objections = ruled.filter((s) => s.caught !== undefined).length
+  const outcome = verdict(ruled)
+  const last = ruled.at(-1)
+  const caught = !playing && viewing === statements.length - 1 ? last?.caught : undefined
+
+  useEffect(() => {
+    if (!playing) return
+    const finish = () => {
+      setStage(LAST_STAGE)
+      setPlaying(false)
+      const end = verdict(statements)
+      if (end === 'won') {
+        setWins(wins + 1)
+        localStorage.setItem(WINS, String(wins + 1))
+        setStreak(streak + 1)
+        if (streak + 1 > best) { setBest(streak + 1); localStorage.setItem(STREAK, String(streak + 1)) }
+      } else if (end === 'lost') setStreak(0)
+    }
+    if (!SPEEDS[speed]) return finish()
+    const timer = setTimeout(() => (stage + 1 >= LAST_STAGE ? finish() : setStage(stage + 1)), SPEEDS[speed] * 1.8)
+    return () => clearTimeout(timer)
+  }, [playing, stage, speed])
+  useEffect(() => { if (!playing && statements.length && !outcome) input.current?.focus({ preventScroll: true }) }, [playing])
+
+  async function send(e?: FormEvent) {
+    e?.preventDefault()
+    const said = text.trim()
+    if (!said || busy || playing || outcome || state.status !== 'ready') return
+    const problem = statementProblem(said, brief, statements.map((s) => s.text))
+    if (problem) return setError(problem)
+    const mine = trial.current
+    setBusy(true)
+    setError('')
+    try {
+      const next = await makeStatement(said, brief, doubt, judge)
+      if (mine !== trial.current) return
+      setStatements([...statements, next])
+      setViewing(statements.length)
+      setText('')
+      setStage(0)
+      setPlaying(true)
+    } catch (err) {
+      if (mine === trial.current) setError(`The model stopped working: ${err instanceof Error ? err.message : err}. Reload the page to try again.`)
+    } finally { if (mine === trial.current) setBusy(false) }
+  }
+
+  function open(next: Case) {
+    trial.current++
+    if (next !== brief) seen.current.push(next.id)
+    setBrief(next)
+    setStatements([])
+    setText('')
+    setError('')
+    setBusy(false)
+    setPlaying(false)
+    setStage(0)
+    setViewing(0)
+  }
+  const nextCase = () => open(pickCase([...seen.current]))
+
+  const status = playing || busy ? 'The judge is reading your statement…'
+    : outcome === 'won' ? brief.won
+    : outcome === 'lost' ? brief.lost
+    : last ? reaction(last)
+    : 'Counselor, how does your client explain this?'
+
+  return (
+    <main>
+      {outcome === 'won' && <Confetti />}
+      <header>
+        <div>
+          <h1>Reasonable Doubt</h1>
+          <p>You're the lawyer for some very suspicious clients. Find the words that make an AI judge doubt the charge.</p>
+          <ModelBadge model="judge" />
+        </div>
+        <div className="head-side">
+          <button type="button" onClick={nextCase}>↻ New case</button>
+          <dl><div><dt>Cases won</dt><dd>{wins}</dd></div><div><dt>Best streak</dt><dd>{best || '–'}</dd></div></dl>
+        </div>
+      </header>
+
+      <div className="columns">
+        <div className="game">
+          <article className="brief">
+            <p className="stamp">{brief.kind}</p>
+            <h2>The case of {brief.client}</h2>
+            <p>{brief.story}</p>
+            <p className="the-charge"><span>The charge</span>{brief.charge}</p>
+            <ul className="exhibits">{brief.exhibits.map((e, i) => (
+              <li key={e} className={i === caught ? 'caught' : ''}><strong>Exhibit {letter(i)}</strong>{e}</li>
+            ))}</ul>
+            {outcome && <p className={`ruling ${outcome}`}>{outcome === 'won' ? 'Not guilty' : 'Guilty'}</p>}
+          </article>
+
+          <div className="bench">
+            <Scales doubt={doubt} />
+            <div>
+              <p className="doubt"><strong>{doubt}%</strong> doubt <span>of 100%</span></p>
+              <p className="gavels" role="img" aria-label={`${objections} of ${MAX_OBJECTIONS} objections`}>{Array.from({ length: MAX_OBJECTIONS }, (_, i) => <i key={i} className={i < objections ? 'used' : ''}>✕</i>)}<span>objections</span></p>
+            </div>
+          </div>
+          <p className={`status ${outcome ?? ''}`} aria-live="polite">{status}</p>
+
+          {outcome ? <div className="actions big">
+              <button className="primary" autoFocus onClick={nextCase}>Next case</button>
+              {outcome === 'lost' && <button type="button" onClick={() => open({ ...brief })}>Appeal: try it again</button>}
+            </div>
+          : state.status !== 'ready' ? <ModelLoader state={state} load={load} size={35} />
+          : <form onSubmit={send}>
+              <div className="write">
+                <textarea ref={input} rows={1} value={text} maxLength={160} aria-label="Your statement to the court" placeholder="Your honor, the truth is…"
+                  onChange={(e) => { setText(e.target.value); setError('') }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} />
+                <button className="primary" disabled={!text.trim() || busy || playing}>State it</button>
+              </div>
+              {error && <p className="error" role="alert">{error}</p>}
+              <p className="note">Statement {Math.min(statements.length + (playing ? 0 : 1), MAX_STATEMENTS)} of {MAX_STATEMENTS}. Keep it clear of the exhibits, or you'll draw an objection.</p>
+              <p className="struck"><span>Struck from the record:</span> {[...DENIAL_EXAMPLES, ...brief.banned.slice(0, 3)].map((w) => <s key={w}>{w}</s>)}</p>
+            </form>}
+
+          {ruled.length > 0 && <section>
+            <h2>Court record</h2>
+            <ol className="clues">{ruled.map((s, i) => (
+              <li key={i}><button type="button" aria-pressed={i === viewing} disabled={playing} onClick={() => { setViewing(i); setStage(LAST_STAGE) }}>
+                “{s.text}”
+                <small>{s.caught !== undefined ? `Objection, Exhibit ${letter(s.caught)}. ` : ''}Doubt {s.change >= 0 ? '+' : '−'}{Math.abs(s.change)}</small>
+              </button></li>
+            ))}</ol>
+          </section>}
+        </div>
+
+        <aside aria-label="How it's thinking">
+          <div className="aside-head"><h2>How it's thinking</h2><SpeedPicker speed={speed} onChange={setSpeed} /></div>
+          <Thinking statement={statements[viewing]} brief={brief} stage={stage} />
+        </aside>
+      </div>
+      <ModelCard model="judge" game="court">
+        <strong>Here,</strong> it makes every ruling by itself, and it can be fooled: it sometimes misses a lie or objects to a fair point. Ordinary code bans words, moves the scales and picks what the court says. Every client is made up, and none of this is legal advice.
+      </ModelCard>
+    </main>
+  )
+}

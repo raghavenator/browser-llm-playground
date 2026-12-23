@@ -45,12 +45,24 @@
   --ink: #1d3029; --muted: #4d655b; --line: #c4d8cc; --card: #fff; --page: #f1f8f0; --grid: rgb(60 140 110 / .13);
   --field: #779084; --filler: #e6f1e8; --track: #d8e8dc; --bar: #9dbcaa;
   --band: #1f6b4f; --accent: #1f6b4f; --button: #c2410c; --accent-soft: #cfeedd;
-  --display: "Patrick Hand", "Comic Sans MS", system-ui, sans-serif;
+  --display: "Playpen Sans Variable", "Comic Sans MS", system-ui, sans-serif;
 }
 [data-theme=dark][data-game=doodles] {
   --ink: #e9f5ee; --muted: #a3bfb1; --line: #2c4a3e; --card: #162a23; --page: #0d1c17; --grid: rgb(140 220 180 / .06);
   --field: #648575; --filler: #21392f; --track: #264036; --bar: #64897a;
   --band: #14503a; --accent: #7fdcb0; --accent-soft: #1f5540;
+}
+
+[data-game=court] {
+  --ink: #2b1a17; --muted: #69524a; --line: #dbc9b4; --card: #fffdf8; --page: #f0e6d8;
+  --field: #937d6d; --filler: #f3eadd; --track: #e6d8c5; --bar: #bda58d; --brass: #b98a2e;
+  --band: #5c1420; --accent: #7d1c2c; --button: #7d1c2c; --accent-soft: #f6d9d4;
+  --display: "IM Fell English SC", Georgia, serif;
+}
+[data-theme=dark][data-game=court] {
+  --ink: #f6ebe0; --muted: #c0a999; --line: #503530; --card: #2b1b19; --page: #1a100f;
+  --field: #8d7166; --filler: #3b2724; --track: #432d29; --bar: #94776a; --brass: #d9ad55;
+  --band: #430e17; --accent: #f2a3a5; --button: #a12a3e; --accent-soft: #5d2630;
 }
 
 * { box-sizing: border-box; }
@@ -208,18 +220,20 @@ mark { background: var(--marker); color: inherit; border-radius: 5px; padding: 1
 /* Doodle Duel: a chalkboard in a classroom, on graph paper, under a ruler. */
 [data-game=doodles] { background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px, var(--page); }
 [data-game=doodles] header::after { height: 20px; background: repeating-linear-gradient(90deg, #6b4a05 0 1.5px, transparent 1.5px 60px) 0 0 / 100% 14px no-repeat, repeating-linear-gradient(90deg, #6b4a05 0 1px, transparent 1px 12px) 0 0 / 100% 8px no-repeat, #ffd257; box-shadow: 0 2px 5px var(--shade); }
-[data-game=doodles] :is(h1, h2, h3, button, .status, dd) { letter-spacing: 0; font-weight: 400; }
-[data-game=doodles] h2 { font-size: 1.4rem; } [data-game=doodles] h3 { font-size: 1.2rem; } [data-game=doodles] button { font-size: 1.1rem; }
+[data-game=doodles] :is(h1, h2, h3, .status, dd) { letter-spacing: 0; font-weight: 750; }
+[data-game=doodles] :is(button, .menu a) { font-weight: 650; }
+/* The title looks scratched on in chalk. */
+[data-game=doodles] h1 { font: 700 clamp(2.4rem, 5vw, 3.2rem)/1.05 "Cabin Sketch", var(--display); }
 .task { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.task .status { font-size: 1.8rem; line-height: 1.15; min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .35em; }
-.word-to-draw { font-weight: 400; background: #ffe27a; color: #2b2400; padding: 2px 12px; border-radius: 4px; rotate: -1.5deg; }
-.clock { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--accent); background: var(--card); font: 1.7rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.task .status { font-size: 1.5rem; line-height: 1.15; min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .35em; }
+.word-to-draw { font-weight: 800; background: #ffe27a; color: #2b2400; padding: 2px 12px; border-radius: 4px; rotate: -1.5deg; }
+.clock { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--accent); background: var(--card); font: 750 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .clock.low { border-color: var(--bad); color: var(--bad); }
-.says { position: relative; justify-self: start; max-width: 100%; min-height: 46px; padding: 8px 18px; border-radius: 18px; background: var(--accent-soft); font: 1.3rem/1.4 var(--display); }
+.says { position: relative; justify-self: start; max-width: 100%; min-height: 46px; padding: 8px 18px; border-radius: 18px; background: var(--accent-soft); font: 650 1.15rem/1.6 var(--display); }
 .says::after { content: ''; position: absolute; left: 26px; bottom: -11px; border: 12px solid transparent; border-top-color: var(--accent-soft); border-bottom: 0; }
 .frame { padding: 10px; border-radius: 10px; background: #a8703a; box-shadow: 0 8px 20px var(--shade); }
 .chalkboard { display: block; width: 100%; aspect-ratio: 4/3; border-radius: 3px; background: radial-gradient(ellipse at 30% 25%, #35594b, transparent 60%), #27473b; outline: 2px solid #7d4f24; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
-.chalkboard text { fill: #c3d8cd; font: 24px var(--display); }
+.chalkboard text { fill: #c3d8cd; font: 700 24px "Cabin Sketch", var(--display); }
 :is(.chalkboard, .gallery svg) polyline { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .tray { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .progress { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
@@ -231,12 +245,47 @@ mark { background: var(--marker); color: inherit; border-radius: 5px; padding: 1
 .gallery button { display: grid; gap: 6px; width: 100%; height: 100%; padding: 6px; text-align: left; align-content: start; }
 .gallery svg { display: block; width: 100%; border-radius: 6px; background: #27473b; }
 .gallery small { display: block; font: .85rem/1.3 var(--body); color: var(--muted); }
-.about-doodle { padding: 2px 12px; border-radius: 99px; background: var(--accent-soft); font: 1.1rem/1.5 var(--display); }
+.about-doodle { padding: 2px 12px; border-radius: 99px; background: var(--accent-soft); font: 650 .95rem/1.6 var(--display); }
 .sees { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
 .pixels { width: 132px; height: 132px; image-rendering: pixelated; border-radius: 6px; }
 .trail { display: flex; flex-wrap: wrap; gap: 6px; }
 .trail span { padding: 3px 10px; border-radius: 99px; background: var(--filler); font-size: .925rem; }
 .trail .hit { background: var(--mint); font-weight: 600; }
+
+/* Reasonable Doubt: a wood-panelled courtroom with brass scales. */
+[data-game=court] header::after { height: 16px; background: linear-gradient(#e2b95f, #a8791f) 0 0 / 100% 5px no-repeat, repeating-linear-gradient(90deg, #6d4425 0 16px, #4a2b15 16px 24px); }
+[data-game=court] :is(h1, h2, h3, button, .status, dd) { letter-spacing: 0; font-weight: 400; }
+[data-game=court] h2 { font-size: 1.4rem; } [data-game=court] h3 { font-size: 1.2rem; } [data-game=court] button { font-size: 1.1rem; }
+[data-game=court] .clues button { font-size: 1rem; }
+[data-game=court] .status { font-size: 1.5rem; }
+.brief { position: relative; display: grid; gap: 12px; padding: 22px 24px; background: var(--card); border: 1px solid var(--line); border-top: 6px double var(--brass); border-radius: 4px; box-shadow: 0 6px 18px var(--shade); }
+.brief h2 { font-size: 1.7rem; line-height: 1.2; padding-right: 7.5rem; }
+.stamp { position: absolute; top: 18px; right: 18px; padding: 3px 12px; border: 3px double var(--accent); color: var(--accent); font: 1.1rem var(--display); rotate: 5deg; }
+.the-charge { padding: 10px 16px; border-left: 5px solid var(--accent); background: var(--accent-soft); font: italic 1.3rem/1.4 Georgia, serif; }
+.the-charge span { display: block; font: .9rem var(--body); }
+.exhibits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.exhibits li { position: relative; padding: 12px 14px 12px 32px; background: var(--sand); border: 1px solid var(--line); border-radius: 3px 14px 14px 3px; }
+.exhibits li::before { content: ''; position: absolute; left: 11px; top: 17px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--brass); background: var(--card); }
+.exhibits strong { display: block; font: 1.1rem var(--display); }
+.exhibits .caught { background: var(--rose); border-color: var(--bad); animation: shake .4s; }
+@keyframes shake { 25% { translate: -5px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
+.ruling { position: absolute; right: 24px; top: 38%; padding: 2px 20px; border: 5px double; border-radius: 6px; background: var(--card); font: 2.6rem/1.3 var(--display); rotate: -9deg; animation: stamp .3s ease-in; }
+.ruling.won { color: var(--good); } .ruling.lost { color: var(--bad); }
+.bench { display: grid; grid-template-columns: minmax(0, 270px) auto; justify-content: space-between; align-items: center; gap: 20px; }
+.scales { display: block; width: 100%; overflow: visible; }
+.scales path { fill: none; stroke: var(--brass); stroke-width: 6; stroke-linecap: round; }
+.scales .chain { stroke-width: 1.5; } .scales .bowl { fill: var(--brass); stroke: none; } .scales .hub { fill: var(--brass); }
+.scales .beam, .scales .pan { transition: transform .9s cubic-bezier(.3, 1.5, .5, 1); }
+.scales .beam { transform-origin: 160px 34px; }
+.scales text { fill: var(--ink); font: 17px var(--display); }
+.doubt { font: 1.3rem/1.2 var(--display); } .doubt strong { display: block; font-size: 3.2rem; line-height: 1; font-weight: 400; } .doubt span { color: var(--muted); }
+.gavels { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.gavels i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--field); color: transparent; font: 700 .85rem/1 var(--body); }
+.gavels .used { background: var(--bad); border-color: var(--bad); color: var(--card); }
+.gavels span { margin-left: 4px; }
+.struck { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .925rem; } .struck span { color: var(--muted); } .struck s { text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+.actions.big button { font-size: 1.15rem !important; padding: 10px 20px 12px; }
+code.special { background: none !important; color: var(--muted); padding-inline: 2px; }
 
 /* About the model */
 header .badge { margin-top: 12px; padding: 3px 12px; font-size: .9rem; border-radius: 99px; }
@@ -300,6 +349,7 @@ data { text-align: right; font-variant-numeric: tabular-nums; }
   header { flex-direction: column; align-items: stretch; padding: 14px 0 20px; margin-bottom: 38px; } .head-side { justify-content: space-between; }
   .board { gap: 10px 7px; } .card { font-size: .85rem; min-height: 72px; } .rounds li { width: 38px; height: 37px; font-size: .85rem; } .card small { font-size: .75rem; }
   .model { padding: 20px 18px; } .model dd { font-size: 1.2rem; }
+  .exhibits { grid-template-columns: 1fr; } .brief { padding: 18px 16px; } .bench { grid-template-columns: minmax(0, 190px) auto; gap: 14px; }
   .flags { gap: 10px; } .story { padding: 20px 18px 20px 32px; font-size: 1.15rem; min-height: 200px; } .story::before { left: 13px; } aside { padding: 16px; }
   .guesses li { grid-template-columns: 38px 6rem 1fr 2.6rem; gap: 8px; } .bars li { grid-template-columns: 8.5rem 1fr 2.4rem; gap: 8px; }
 }

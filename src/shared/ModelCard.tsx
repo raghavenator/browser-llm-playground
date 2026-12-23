@@ -16,6 +16,11 @@ const MODELS = {
     kind: 'Image classifier', size: '11 MB', parameters: '5.2 million', smaller: '33,000',
     about: 'An image model, not a language model. It looks at a tiny picture and says which of 345 things it shows. It learned from doodles that people drew for Google\'s game Quick, Draw!, and it uses the same kind of attention that powers chatbots.',
   },
+  judge: {
+    name: 'MobileBERT', full: 'mobilebert-uncased-mnli', url: 'https://huggingface.co/Xenova/mobilebert-uncased-mnli',
+    kind: 'Text classifier', size: '27 MB', parameters: '24.6 million', smaller: '7,100',
+    about: 'A language model that judges but can\'t write. It reads two sentences and says whether the first supports the second, contradicts it, or neither. It\'s a slimmed-down BERT made for phones, taught with hundreds of thousands of sentence pairs.',
+  },
 }
 type Name = keyof typeof MODELS
 
