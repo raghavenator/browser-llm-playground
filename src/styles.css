@@ -74,6 +74,15 @@
   --ink: #fbf0df; --muted: #cbb49b; --line: #54402f; --card: #2c2018; --page: #1b130d; --field: #927a63; --filler: #3a2b20; --track: #453326; --bar: #c08a2c; --sand: #4b3020;
   --band: #8d1328; --accent: #ff9d9d; --button: #c12a40; --accent-soft: #5b2229; --felt: #11583f; --felt-dark: #0b3f2d;
 }
+[data-game=smuggler] {
+  --ink: #1b2027; --muted: #535d69; --line: #cbd2da; --card: #fff; --page: #e9edf1; --field: #7b8794; --filler: #eef1f5; --track: #dbe1e8; --bar: #97a5b5; --sand: #d8f0e4;
+  --band: #20252c; --accent: #1b2027; --button: #ffc61a; --accent-soft: #ffe28a; --rim: #20252c; --mark: #a66a00; --window: linear-gradient(#69bdf0, #d5effc);
+  --display: "Overpass Variable", "Segoe UI", system-ui, sans-serif; --flaps: "B612 Mono", Consolas, monospace;
+}
+[data-theme=dark][data-game=smuggler] {
+  --ink: #f2f5f8; --muted: #aab4c0; --line: #3a434e; --card: #232930; --page: #14181d; --field: #7f8b99; --filler: #2d343d; --track: #38414b; --bar: #7d8b9b; --sand: #1d4a38;
+  --band: #0b0e12; --accent: #ffc61a; --button: #ffc61a; --accent-soft: #5a4708; --rim: #46515e; --mark: #ffd84a; --window: linear-gradient(#0d1c3f, #45518a);
+}
 
 * { box-sizing: border-box; }
 html { scrollbar-gutter: stable; }
@@ -410,6 +419,55 @@ code.special { background: none !important; color: var(--muted); padding-inline:
 .rain { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; } .rain i { position: absolute; top: -60px; font-style: normal; font-size: 2.2rem; animation: rain 2.6s linear both; }
 @keyframes rain { to { translate: 0 calc(100vh + 80px); rotate: 300deg; } }
 
+/* Doodle Smuggler: an airport, with terminal signs, a runway, boarding passes and a departures board. */
+[data-game=smuggler] header::after { height: 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 26'%3E%3Cpath d='M3 5h6l6 7h27c7 0 13 3 13 5s-4 4-10 4H12C7 21 5 14 3 5z' fill='%23fff'/%3E%3Cpath d='M26 16h10L24 25h-6z' fill='%23ffc61a'/%3E%3Cpath d='M20 14h26' stroke='%235aa9dc' stroke-width='2' stroke-dasharray='2 2.500'/%3E%3C/svg%3E") -70px 0 / 60px 26px no-repeat, repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 68px) 0 50% / 100% 3px no-repeat, linear-gradient(#ffc61a 0 3px, #434b55 3px); animation: taxi 16s linear infinite; }
+@keyframes taxi { to { background-position: calc(100% + 70px) 0, 0 50%, 0 0; } }
+[data-game=smuggler] header { margin-bottom: 52px; }
+[data-game=smuggler] :is(h1, h2, h3, button, .status, dd, .menu) { letter-spacing: -.01em; font-weight: 700; }
+[data-game=smuggler] h1 { color: #ffc61a; font-size: 1.9rem; font-weight: 800; } [data-game=smuggler] h1::before { content: '✈\FE0E'; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .4em; border-radius: 6px; background: #ffc61a; color: #1b2027; font-size: .85em; line-height: 1; }
+[data-game=smuggler] .menu a[aria-current] { background: #ffc61a; color: #1b2027; } [data-game=smuggler] button.primary { color: #1b2027; }
+.checkpoint { border: 3px solid var(--rim); border-radius: 14px; background: var(--card); overflow: clip; }
+.pass { display: flex; background: #fffdf5; color: #1b2027; animation: arrive .4s; } .pass-main { flex: 1; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 8px solid #ffc61a; } .pass-main > span { font-size: 3rem; line-height: 1; }
+.cargo { font: 800 1.65rem/1.15 var(--display); } .cargo small { display: block; margin-bottom: 2px; font: .925rem var(--body); color: #535d69; } .excuse { margin-top: 2px; }
+[data-game=smuggler] .stub { flex: none; display: grid; align-content: center; gap: 4px; width: 104px; padding: 8px 14px 24px; border-left: 3px dashed #aab2bb; border-top: 8px solid #ffc61a; text-align: left; background: repeating-linear-gradient(90deg, #1b2027 0 2px, transparent 2px 4px, #1b2027 4px 5px, transparent 5px 9px, #1b2027 9px 12px, transparent 12px 14px) 14px calc(100% - 8px) / calc(100% - 28px) 14px no-repeat; }
+.stub dt { font-size: .75rem; color: #535d69; } .stub dd { font-size: 1.1rem; }
+.booth { position: relative; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 18px; align-items: end; padding: 50px 20px 0; overflow: clip; border-top: 3px solid var(--rim); background: linear-gradient(90deg, transparent calc(50% - 3px), var(--rim) 0 calc(50% + 3px), transparent 0) 0 0 / 50% 100%, radial-gradient(ellipse 60px 14px at 72% 38%, rgb(255 255 255 / .75) 98%, transparent), radial-gradient(ellipse 44px 11px at 36% 58%, rgb(255 255 255 / .6) 98%, transparent), linear-gradient(transparent 84%, #5d6874 84%), var(--window); }
+[data-theme=dark] .booth { background: linear-gradient(90deg, transparent calc(50% - 3px), var(--rim) 0 calc(50% + 3px), transparent 0) 0 0 / 50% 100%, radial-gradient(circle, #ffd27a 1.500px, transparent 2px) 0 88% / 26px 12px repeat-x, radial-gradient(circle, #fff .8px, transparent 1.300px) 0 0 / 47px 31px, linear-gradient(transparent 84%, #1b2027 84%), var(--window); }
+.hanging { position: absolute; z-index: 1; top: 0; right: 20px; display: flex; gap: 10px; align-items: center; padding: 4px 14px; border-radius: 0 0 8px 8px; background: #ffc61a; color: #1b2027; font: 800 1.05rem/1.5 var(--display); }
+.plane { position: absolute; top: 34px; left: -40px; color: #fff; font: 2rem/1 "Segoe UI Symbol", sans-serif; animation: takeoff 11s 1s linear infinite; } @keyframes takeoff { from { translate: 0 60px; rotate: -14deg; } to { translate: 720px -70px; rotate: -14deg; } }
+[data-game=smuggler] .booth .status { position: relative; z-index: 1; align-self: center; min-height: 4.4rem; display: grid; align-items: center; margin-bottom: 16px; padding: 10px 18px; border-radius: 14px; background: var(--card); box-shadow: 0 3px 10px rgb(0 0 0 / .25); font-size: 1.2rem; line-height: 1.3; }
+.booth .status::before { content: ''; position: absolute; left: -11px; top: calc(50% - 9px); border: 9px solid transparent; border-right-color: var(--card); border-left: 0; border-right-width: 12px; }
+.guard { position: relative; z-index: 1; display: block; width: 100%; overflow: visible; } .guard > *, .guard g > * { stroke: #1b1430; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.guard .coat, .guard .cap path { fill: #1f4e79; } .guard .tie { fill: #ffc61a; } .guard .metal { fill: #c3cfdd; } .guard .glass { fill: #fff; } .guard .pupil { fill: #2a8fd0; } .guard .lid { fill: #9fb0c4; scale: 1 0; transform-origin: 91px 52px; transition: scale .2s; }
+.guard .mustache { fill: #5a3420; } .guard .mouth { fill: none; } .guard .cap .brim { fill: #1b1430; } .guard .cap .badge { fill: #ffcf4a; } .guard .lamp { fill: #7d8aa0; }
+.guard.asleep .lid { scale: 1 1.9; } .guard.suspicious .lid { scale: 1 .95; } .guard.suspicious .pupil { fill: #e0432a; }
+.guard.scanning .pupil { animation: patrol .7s infinite alternate ease-in-out; } .guard.scanning .lamp { fill: #ffcf4a; animation: typing .6s infinite; }
+.guard.puzzled .cap { rotate: 9deg; transform-origin: 91px 48px; } .guard.puzzled .pupil { transform: translate(5px, -6px); }
+.guard.fooled .cap { animation: tip .7s; transform-origin: 140px 50px; } .guard.fooled .mustache { animation: wiggle .3s 4 alternate; transform-origin: 91px 100px; } .guard.fooled .lamp { fill: #35c58a; }
+.guard.alarmed { animation: shake .3s 3; } .guard.alarmed :is(.pupil, .lamp) { fill: #ff2d4d; } .guard.alarmed .mouth { fill: #1b1430; }
+@keyframes patrol { from { translate: -8px 0; } to { translate: 8px 0; } } @keyframes tip { 50% { rotate: 24deg; translate: 0 -8px; } } @keyframes wiggle { from { rotate: -7deg; } to { rotate: 7deg; } }
+.xray { position: relative; overflow: clip; border: solid #39465c; border-width: 10px 14px; background: radial-gradient(#0d4a63, #062338 75%); }
+.xray svg { display: block; width: 100%; aspect-ratio: 4/3; touch-action: none; user-select: none; -webkit-user-select: none; } .xray svg.live { cursor: crosshair; }
+.xray polyline { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .cargo-lines { stroke: #7fe9ff; filter: drop-shadow(0 0 5px #25b9e6); } .xray .fresh { stroke: #ffd84a; filter: drop-shadow(0 0 5px #e09b1a); }
+.suitcase { fill: rgb(127 233 255 / .05); stroke: rgb(127 233 255 / .2); stroke-width: 4; }
+.ghost { stroke: #fff; stroke-dasharray: 3 13; animation: typing 1.2s infinite; }
+.beam { position: absolute; inset: 0 auto 0 0; width: 26%; background: linear-gradient(90deg, transparent, rgb(127 233 255 / .4)); border-right: 2px solid #b8f4ff; pointer-events: none; animation: beam 1s infinite alternate ease-in-out; } @keyframes beam { from { left: -26%; } to { left: 100%; } }
+.verdict { position: absolute; right: 12px; top: 22px; padding: 2px 16px 5px; border: 5px double; border-radius: 12px; background: #f3fff9; color: #08704a; font: 800 1.6rem/1.15 var(--display); text-align: center; white-space: nowrap; rotate: 5deg; animation: stamp .3s ease-in; } .verdict small { display: block; font-size: .95rem; } .verdict.bad { background: #fff3f5; color: #c11039; }
+.belt { height: 20px; background: radial-gradient(circle at 50% 50%, #8a97ab 5px, #39465c 5.5px 7px, transparent 7.500px) 0 0 / 26px 20px, #1c2536; }
+.checkpoint:has(.beam) .belt { animation: roll .5s linear infinite; } @keyframes roll { to { background-position: 26px 0, 0 0; } }
+.counter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; padding: 14px 20px 16px; } .counter .loader { width: 100%; }
+.pens { display: flex; gap: 14px; } .pens span { display: grid; gap: 4px; justify-items: center; font: 1rem var(--display); color: var(--muted); } .pens .now { color: var(--ink); } .pens .spent { text-decoration: line-through; opacity: .6; }
+.pens i { display: block; width: 58px; height: 14px; padding: 2px; border: 2px solid var(--rim); border-radius: 99px; } .pens i b { display: block; height: 100%; border-radius: 99px; background: #f0b81c; }
+/* The departures board: yellow letters on black flaps, in a font made for cockpits. */
+.departures { padding: 12px 14px 14px; border-radius: 14px; background: #101317; color: #ffd84a; } .departures h2 { display: flex; gap: 10px; margin-bottom: 8px; color: #fff; font-size: 1.2rem; } .departures ol { display: grid; gap: 4px; }
+[data-game=smuggler] .departures button { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1.15fr) 8.6em; gap: 10px; align-items: center; width: 100%; min-height: 42px; padding: 3px 10px; border: 2px solid transparent; border-radius: 6px; background: linear-gradient(#262c34 49%, #0b0d10 49% 51%, #20252c 51%); color: inherit; font: .875rem/1.25 var(--flaps); text-align: left; opacity: 1; box-shadow: none; }
+[data-game=smuggler] .departures button[aria-pressed=true] { border-color: #ffd84a; } .departures button > span { overflow-wrap: anywhere; } .departures button > span::first-letter { text-transform: uppercase; }
+.thumb svg { display: block; width: 46px; } .thumb polyline { fill: none; stroke: #7fe9ff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; } .thumb .fresh polyline { stroke: #ffd84a; }
+.remark { transform-origin: top; animation: flap .35s ease-out; color: #9aa6b4; } .remark.made { color: #7be3a8; } .remark.lost { color: #ff9a9a; } .remark.now { color: #fff; } @keyframes flap { from { transform: rotateX(90deg); } }
+.look .fresh polyline { stroke: var(--mark); } [data-game=smuggler] .look polyline { stroke-width: 12; }
+.suspects li:not(.banned) b { background: var(--good); } .suspects .banned b { background: var(--bad); }
+.checks { display: grid; gap: 6px; } .checks li { padding: 5px 12px; border-left: 4px solid var(--bad); background: var(--filler); border-radius: 0 8px 8px 0; } .checks .cleared { border-color: var(--good); } .checks .puzzled { border-color: #f0b81c; } .checks small { color: var(--muted); }
+
 /* About the model */
 header .badge { padding: 3px 12px; font-size: .9rem; border-radius: 99px; }
 .model { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 32px; margin-top: 44px; padding: 26px 28px; background: var(--accent-soft); border-radius: 16px; scroll-margin-top: 16px; }
@@ -497,6 +555,8 @@ data { text-align: right; font-variant-numeric: tabular-nums; }
   .exhibits { grid-template-columns: 1fr; } .brief { padding: 28px 14px 16px; } .sticker { width: 78px; height: 78px; font-size: 2.6rem; } .brief h2, .brief > p:not([class]) { padding-right: 4.6rem; }
   .bench { padding: 14px 14px 0; } .scene { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 14px; } .plead { margin-inline: -14px; padding: 16px 14px; } [data-game=court] .bench .status { font-size: 1.2rem; padding: 8px 12px; } .jury { grid-template-columns: repeat(5, 1fr); justify-items: center; } .jury svg { max-width: 46px; } .pow span { font-size: 2.8rem; }
   .felt { padding: 14px 12px; border-width: 7px; border-radius: 26px; } .line { gap: 10px; } .line.latest > span { font-size: 3.2rem; } .line .status { font-size: 1.1rem; padding: 9px 14px; } .talk form { margin-left: 0; padding: 12px; } .deal { grid-template-columns: 100px 1fr 100px; gap: 6px; } .pcard { height: 140px; } .pcard i + i { display: none; } .tale { gap: 10px; padding: 14px; } .tale > span { font-size: 2.5rem; } .tale h2 { font-size: 1.35rem !important; } .arrow { font-size: .95rem; }
+  [data-game=smuggler] .head-side { gap: 12px; } [data-game=smuggler] .head-side dl { gap: 12px; } [data-game=smuggler] .head-side dd { font-size: 1.15rem; }
+  .counter { padding-inline: 14px; } .pass-main { padding: 12px; gap: 10px; } .pass-main > span { font-size: 2.3rem; } [data-game=smuggler] .stub { width: 78px; padding-inline: 9px; background-position: 9px calc(100% - 8px); background-size: calc(100% - 18px) 14px; } .booth { grid-template-columns: 92px minmax(0, 1fr); padding: 44px 14px 0; } [data-game=smuggler] .booth .status { font-size: 1.05rem; padding: 8px 14px; } .xray { border-width: 8px 0; } .verdict { font-size: 1.3rem; } .pens i { width: 48px; } .departures { padding-inline: 8px; } [data-game=smuggler] .departures button { grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 6.4em; gap: 7px; padding-inline: 6px; font-size: .8rem; } .thumb svg { width: 36px; }
   .flags { gap: 10px; } .story { padding: 20px 18px 20px 32px; font-size: 1.15rem; min-height: 200px; } .story::before { left: 13px; } aside { padding: 16px; }
   .guesses li { grid-template-columns: 38px 6rem 1fr 2.6rem; gap: 8px; } .bars li { grid-template-columns: 8.5rem 1fr 2.4rem; gap: 8px; }
 }

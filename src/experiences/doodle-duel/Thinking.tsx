@@ -1,17 +1,7 @@
 import { Demo, Meter, Scene } from '../../shared/Demo.tsx'
-import { useEffect, useRef } from 'react'
-import { GRID, toPixels, type Stroke } from '../../llm/pixels.ts'
+import { toPixels, type Stroke } from '../../llm/pixels.ts'
+import { PixelView } from '../../shared/PixelView.tsx'
 import { SURE, type Look } from './rules.ts'
-
-function PixelView({ pixels }: { pixels: Float32Array }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const ctx = ref.current!.getContext('2d')!, image = ctx.createImageData(GRID, GRID)
-    pixels.forEach((v, i) => image.data.set([v * 255, v * 255, v * 255, 255], i * 4))
-    ctx.putImageData(image, 0, 0)
-  }, [pixels])
-  return <canvas ref={ref} width={GRID} height={GRID} className="pixels" role="img" aria-label="Your doodle as the AI sees it, 28 by 28 squares" />
-}
 
 const HEAD: Stroke = Array.from({ length: 25 }, (_, i) => [Math.round(50 + 34 * Math.cos((i * Math.PI) / 12)), Math.round(58 + 30 * Math.sin((i * Math.PI) / 12))])
 const EARS: Stroke[] = [[[22, 40], [20, 8], [42, 29]], [[58, 29], [80, 8], [78, 40]]]

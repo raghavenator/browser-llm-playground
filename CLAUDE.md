@@ -10,7 +10,7 @@ Small games that show what tiny AI models can do. Everything runs in the visitor
 ## Commands
 - `npm run dev`: play locally. `.claude/launch.json` runs it on port 5173.
 - `npm run build`: type check and build. There is no linter or unit test suite.
-- `npm run eval`, `eval:clues`, `eval:next`, `eval:doodles`, `eval:court`, `eval:poker`: play each game's rules against the real model in Node. Run the matching one after changing a game's rules, content or model. Lines starting with `PROBLEM:` are failures; `eval` and `eval:clues` report scores instead, so compare them before and after. `eval:doodles` downloads sample drawings.
+- `npm run eval`, `eval:clues`, `eval:next`, `eval:doodles`, `eval:court`, `eval:poker`, `eval:smuggler`: play each game's rules against the real model in Node. Run the matching one after changing a game's rules, content or model. Lines starting with `PROBLEM:` are failures; `eval` and `eval:clues` report scores instead, so compare them before and after. `eval:doodles` downloads sample drawings.
 
 ## How it fits together
 - `src/experiences/<game>/`: the game component, `rules.ts` (plain logic with no React, so the evals can import it) and `Thinking.tsx` (the "How it's thinking" panel).

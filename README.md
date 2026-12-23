@@ -14,6 +14,8 @@ Small AI games that run entirely in the browser. No server, no API keys.
 
 **Poker Face**: hide how you really feel and bluff an emoji-faced AI (`MiniLMv2-goemotions-v2`, 30 MB) that reads 28 feelings in what you write.
 
+**Doodle Smuggler**: disguise banned items with up to three lines so the same doodle model, playing a customs guard, sees something harmless. The items are real doodles from Google's [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) collection (CC BY 4.0).
+
 ```
 npm install
 npm run dev     # play locally
@@ -23,6 +25,7 @@ npm run eval:next     # play Next Word automatically and check the odds
 npm run eval:doodles  # check Doodle Duel's words on real doodles (downloads samples)
 npm run eval:court    # check that sly defenses work and lies get caught
 npm run eval:poker    # check that every bluff can work and honest messages get caught
+npm run eval:smuggler # check that every item can be disguised, and that scribbling isn't enough
 npm run build   # static site in dist/
 ```
 
@@ -41,6 +44,7 @@ npm run build   # static site in dist/
 - `src/experiences/reasonable-doubt/cases.ts`: the cases; add new ones here
 - `src/llm/feeler.ts`: scores the feelings in a message
 - `src/experiences/poker-face/hands.ts`: the hands; add new ones here
+- `src/experiences/doodle-smuggler/items.ts`: the smuggled items and their hints
 
 ## Publishing
 Push to `main` on GitHub, then set Settings > Pages > Source to "GitHub Actions".
