@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
 import { ThemeToggle } from '../../ThemeToggle.tsx'
 import { FLAGS, type Flag } from './flags.ts'
@@ -25,6 +25,8 @@ export function FlagGame() {
   const [target, setTarget] = useState(() => pickFlag())
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [messages, setMessages] = useState<string[]>([])
+  /** The AI's answer to each message, by position. */
+  const [replies, setReplies] = useState<string[]>([])
   const [text, setText] = useState('')
   const [error, setError] = useState('')
   const [reading, setReading] = useState<Reading>()
@@ -33,13 +35,13 @@ export function FlagGame() {
   const [stage, setStage] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [outcome, setOutcome] = useState<'won' | 'gave-up'>()
-  const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
   const [best, setBest] = useState(() => Number(localStorage.getItem(BEST)) || 0)
   const [speed, setSpeed] = useState<Speed>(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Instant' : 'Normal'))
   const [mode, setMode] = useState<Mode>(() => (localStorage.getItem(MODE) === 'memory' ? 'memory' : 'shown'))
   const [peeked, setPeeked] = useState(false)
   const input = useRef<HTMLTextAreaElement>(null)
+  const log = useRef<HTMLDivElement>(null)
 
   const steps = reading?.steps ?? []
   const spec = useMemo(() => {
@@ -49,7 +51,6 @@ export function FlagGame() {
     return stage === LAST_STAGE ? steps[index].spec : index > 0 ? steps[index - 1].spec : toSpec(draft)
   }, [reading, draft, playing, index, stage])
   const guesses = useMemo(() => guessFlags(spec), [spec])
-  const sure = isSure(guesses)
   const fromMemory = mode === 'memory'
   const hidden = fromMemory && !peeked && !outcome
 
@@ -62,12 +63,18 @@ export function FlagGame() {
       setPlaying(false)
       const final = guessFlags(toSpec(reading.draft))
       if (isSure(final) && final[0].flag === target) {
+        const points = Math.max(20, 120 - messages.length * 20 - (peeked ? PEEK_COST : 0))
         setOutcome('won')
-        setScore(Math.max(20, 120 - messages.length * 20 - (peeked ? PEEK_COST : 0)))
+        setReplies((r) => [...r, `It's ${target.name}! You get ${points} points.`])
         const now = streak + 1
         setStreak(now)
         if (now > best) { setBest(now); localStorage.setItem(BEST, String(now)) }
-      } else input.current?.focus()
+      } else {
+        setReplies((r) => [...r, !final.length ? "I couldn't draw anything from that. Try naming the colors."
+          : isSure(final) ? `My guess is ${final[0].flag.name}, but that's not it. What should I change?`
+          : `I'm leaning towards ${final[0].flag.name}, but it's too close to call. Can you add a detail?`])
+        input.current?.focus()
+      }
     }
     if (!SPEEDS[speed]) return finish()
     const timer = setTimeout(() => {
@@ -77,6 +84,17 @@ export function FlagGame() {
     }, SPEEDS[speed])
     return () => clearTimeout(timer)
   }, [playing, reading, index, stage, speed])
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const box = log.current!
+    const toEnd = () => box.scrollTo({ top: box.scrollHeight })
+    toEnd()
+    // Also after rotating a phone or resizing the window.
+    const watcher = new ResizeObserver(toEnd)
+    watcher.observe(box)
+    return () => watcher.disconnect()
+  }, [messages, replies, outcome])
 
   async function send(e?: FormEvent) {
     e?.preventDefault()
@@ -106,6 +124,7 @@ export function FlagGame() {
     setDraft(EMPTY_DRAFT)
     setReading(undefined)
     setMessages([])
+    setReplies([])
     setText('')
     setError('')
     setOutcome(undefined)
@@ -126,13 +145,6 @@ export function FlagGame() {
     setStreak(0)
   }
 
-  const top = guesses[0]
-  const verdict = outcome === 'won' ? `It's ${target.name}! ${score} points.`
-    : outcome === 'gave-up' ? `It was ${target.name}.`
-    : busy || playing ? 'Reading…'
-    : !messages.length || !top ? 'Waiting for your description'
-    : sure ? `Is it ${top.flag.name}? No. Add or correct a detail.`
-    : `Maybe ${top.flag.name}, but it's too close to call. Add a detail.`
 
   return (
     <main>
@@ -162,35 +174,50 @@ export function FlagGame() {
             </figure>
           </div>
 
-          <p className={`verdict ${outcome ?? ''}`} aria-live="polite">{verdict}</p>
-
-          {outcome ? <button className="primary" autoFocus onClick={() => reset(pickFlag(target))}>Next flag</button>
-          : state.status === 'ready' ? (
-            <form onSubmit={send}>
-              <label htmlFor="describe">{messages.length ? 'Add or correct a detail' : 'What does the flag look like?'}</label>
-              <textarea id="describe" ref={input} rows={2} value={text} maxLength={400}
-                placeholder={messages.length ? 'e.g. the stripes are vertical' : 'e.g. three upright bands, a round shape in the middle…'}
-                onChange={(e) => { setText(e.target.value); setError('') }}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} />
-              {error && <p className="error" role="alert">{error}</p>}
-              <div className="actions">
-                <button className="primary" disabled={!text.trim() || busy || playing}>Send description</button>
-                {messages.length > 0 && <button type="button" onClick={() => reset(target)}>Start over</button>}
-                <button type="button" onClick={giveUp}>Give up</button>
-              </div>
-            </form>
-          ) : (
-            <div className="loader">
-              {state.status === 'loading' ? <>
-                <p>{state.progress ? `Loading the AI: ${mb(state.progress.loaded)} of ${mb(state.progress.total)} MB` : 'Starting the AI…'}</p>
-                <progress max={1} value={state.progress ? state.progress.loaded / state.progress.total : undefined} />
-              </> : <>
-                {state.status === 'error' && <p className="error" role="alert">The AI couldn't load: {state.message}. Check your connection and try again.</p>}
-                <button className="primary" onClick={load}>{state.status === 'error' ? 'Try again' : 'Load the AI (about 30 MB)'}</button>
-                <p className="note">It downloads once, then runs on your device. What you type stays in your browser.</p>
-              </>}
+          <section className="chat" aria-label="Chat with the AI">
+            <div className="messages" ref={log} role="log" tabIndex={0}>
+              <p className="bubble ai"><span className="who">AI: </span>I can't see your flag. What does it look like?</p>
+              {messages.map((m, i) => (
+                <Fragment key={i}>
+                  <p className="bubble you"><span className="who">You: </span>{m}</p>
+                  {replies[i] ? <p className={`bubble ai ${outcome === 'won' && i === messages.length - 1 ? 'won' : ''}`}><span className="who">AI: </span>{replies[i]}</p>
+                    : playing && <p className="bubble ai typing"><span className="who">AI is reading</span><i /><i /><i /></p>}
+                </Fragment>
+              ))}
+              {outcome === 'gave-up' && <p className="bubble ai"><span className="who">AI: </span>It was {target.name}. Let's try another one.</p>}
             </div>
-          )}
+
+            <div className="composer">
+              {outcome ? <button className="primary" autoFocus onClick={() => reset(pickFlag(target))}>Next flag</button>
+              : state.status === 'ready' ? (
+                <form onSubmit={send}>
+                  <div className="write">
+                    <textarea ref={input} rows={1} value={text} maxLength={400} aria-label="Describe the flag"
+                      placeholder={messages.length ? 'Add or correct a detail' : 'Describe the flag'}
+                      onChange={(e) => { setText(e.target.value); setError('') }}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} />
+                    <button className="primary" disabled={!text.trim() || busy || playing}>Send</button>
+                  </div>
+                  {error && <p className="error" role="alert">{error}</p>}
+                  <div className="actions">
+                    {messages.length > 0 && <button type="button" onClick={() => reset(target)}>Start over</button>}
+                    <button type="button" onClick={giveUp}>Give up</button>
+                  </div>
+                </form>
+              ) : (
+                <div className="loader">
+                  {state.status === 'loading' ? <>
+                    <p>{state.progress ? `Loading the AI: ${mb(state.progress.loaded)} of ${mb(state.progress.total)} MB` : 'Starting the AI…'}</p>
+                    <progress max={1} value={state.progress ? state.progress.loaded / state.progress.total : undefined} />
+                  </> : <>
+                    {state.status === 'error' && <p className="error" role="alert">The AI couldn't load: {state.message}. Check your connection and try again.</p>}
+                    <button className="primary" onClick={load}>{state.status === 'error' ? 'Try again' : 'Load the AI (about 30 MB)'}</button>
+                    <p className="note">It downloads once, then runs on your device. What you type stays in your browser.</p>
+                  </>}
+                </div>
+              )}
+            </div>
+          </section>
 
           {messages.length > 0 && guesses.length > 0 && <section className="guesses">
             <h2>Top guesses</h2>
@@ -203,7 +230,6 @@ export function FlagGame() {
               </li>
             ))}</ol>
           </section>}
-          {messages.length > 0 && <section className="log"><h2>You said</h2><ul>{messages.map((m, i) => <li key={i}>{m}</li>)}</ul></section>}
         </div>
 
         <aside aria-label="How it's thinking">
