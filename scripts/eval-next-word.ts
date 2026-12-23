@@ -24,6 +24,7 @@ const fail = (m: string) => { console.log(`PROBLEM: ${m}`); process.exitCode = 1
 
 {
   const gaps: number[] = [], tops: number[] = [], waits: number[] = [], answers: number[] = []
+  const ODD = ['xylophone', 'pizza', 'play', 'lily']
   let matched = 0, rounds = 0
   for (const [n, opening] of OPENINGS.entries()) {
     let ids = await writer.start(opening), story = opening
@@ -32,18 +33,20 @@ const fail = (m: string) => { console.log(`PROBLEM: ${m}`); process.exitCode = 1
       const { written, question } = await writer.write(ids, temperature)
       waits.push(performance.now() - t)
       story += written.map((w) => w.text).join('')
+      if (r && /^[a-z'’-]/i.test(written[0].text)) fail(`the player's word was changed by "${written[0].text}"`)
       const [best] = question.options
       if (question.options.length < 10) fail(`only ${question.options.length} options`)
       const sum = question.options.reduce((s, o) => s + o.odds.Medium, 0)
       if (sum > 1.001) fail(`odds add up to ${sum}`)
       t = performance.now()
-      const answer = await writer.answer(question.ids, best.word, temperature)
+      const odd = r % 2 ? ODD[(n + r) % ODD.length] : undefined // half favorites, half unexpected words
+      const answer = await writer.answer(question.ids, odd ?? best.word, temperature)
       answers.push(performance.now() - t)
       const round = scoreRound(question, answer, temperature)
-      if (round.rank !== 1 || round.points !== 3) fail(`the favorite "${best.word}" was ranked ${round.rank}`)
-      if (Math.abs(answer.guess.odds.Medium - best.odds.Medium) > 0.02) fail(`"${best.word}": ${best.odds.Medium} as an option, ${answer.guess.odds.Medium} as a guess`)
+      if (!odd && (round.rank !== 1 || round.points !== 3)) fail(`the favorite "${best.word}" was ranked ${round.rank}`)
+      if (!odd && Math.abs(answer.guess.odds.Medium - best.odds.Medium) > 0.02) fail(`"${best.word}": ${best.odds.Medium} as an option, ${answer.guess.odds.Medium} as a guess`)
       if (answer.picked.word.toLowerCase() === best.word.toLowerCase()) matched++
-      story += ` [${answer.picked.word}]`
+      story += ` [${answer.guess.word}]`
       gaps.push(written.length); tops.push(best.odds.Medium); rounds++
       if (n === 0 && r < 3) console.log(`  ${question.options.slice(0, 6).map((o) => `${o.word} ${(o.odds.Medium * 100).toFixed(0)}%`).join(', ')}`)
       ids = answer.ids

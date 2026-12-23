@@ -1,4 +1,7 @@
-import { StrictMode, useEffect, useState } from 'react'
+import '@fontsource-variable/bricolage-grotesque/wght.css'
+import '@fontsource-variable/grandstander/wght.css'
+import '@fontsource/special-elite'
+import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { EXPERIENCES } from './experiences/index.ts'
 import { ThemeToggle } from './shared/ThemeToggle.tsx'
@@ -19,13 +22,16 @@ function App() {
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
   }, [])
-  useEffect(() => { document.title = current.title }, [current])
+  useLayoutEffect(() => {
+    document.title = current.title
+    document.documentElement.dataset.game = current.id // each game has its own look
+  }, [current])
   return (
     <>
-      <div className="top">
+      <div className="top"><div className="top-inner">
         <nav className="menu" aria-label="Games">{EXPERIENCES.map((e) => <a key={e.id} href={`#${e.id}`} aria-current={e === current ? 'page' : undefined}>{e.title}</a>)}</nav>
         <ThemeToggle />
-      </div>
+      </div></div>
       {opened.map((e) => <div key={e.id} hidden={e !== current}><e.Component /></div>)}
     </>
   )

@@ -6,7 +6,7 @@ Small AI games that run entirely in the browser. No server, no API keys.
 
 **Clue Master**: give one-word clues for the words you choose, and MiniLM guesses which ones you meant by comparing meanings.
 
-**Next Word**: a 15M-parameter story writer (`llama2.c-stories15M`, 16 MB) writes a story and stops before a word. Guess the word it would choose, then see its real odds. A temperature setting changes how adventurous it is.
+**Next Word**: a 15M-parameter story writer (`llama2.c-stories15M`, 16 MB) writes a story and stops before a word. Guess the word it would choose and see its real odds; your word goes into the story and the AI carries on from it. A temperature setting changes how adventurous it is.
 
 ```
 npm install

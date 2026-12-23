@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
+import { Confetti } from '../../shared/Confetti.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
 import { clueProblem, MAX_CLUES, newBoard, takeTurn, YOURS, type Turn } from './rules.ts'
@@ -44,7 +45,7 @@ export function ClueMaster() {
         setWins(wins + 1)
         localStorage.setItem(WINS, String(wins + 1))
         if (!best || turns.length < best) { setBest(turns.length); localStorage.setItem(BEST, String(turns.length)) }
-      } else input.current?.focus()
+      } else input.current?.focus({ preventScroll: true })
     }
     if (!SPEEDS[speed]) return finish()
     const timer = setTimeout(() => {
@@ -102,6 +103,7 @@ export function ClueMaster() {
 
   return (
     <main>
+      {outcome === 'won' && <Confetti />}
       <header>
         <div>
           <h1>Clue Master</h1>

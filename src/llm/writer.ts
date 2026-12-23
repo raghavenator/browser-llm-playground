@@ -12,7 +12,7 @@ export interface Writer {
   start(opening: string): Promise<number[]>
   /** Writes on until it reaches a word worth guessing. */
   write(ids: number[], temperature: Temperature): Promise<{ written: Written[]; question: Question }>
-  /** Scores the player's guess, then picks the AI's own word. */
+  /** Scores the player's guess and adds it to the story. Also picks the word the AI would have written. */
   answer(ids: number[], guess: string, temperature: Temperature): Promise<Answer>
 }
 
@@ -142,7 +142,8 @@ export async function loadWriter(
           return { written, question: { ids, pieces: ids.slice(1).map((i) => pieces[i]), options: list, ms: performance.now() - began } }
         }
         const chances = softmax(state.logits, temperature)
-        const id = sample(chances), chance = chances[id]
+        // The first new piece must start something new, not change the player's word (“play” to “playing”).
+        const id = sample(chances, written.length ? undefined : (i) => !continuesWord[i]), chance = chances[id]
         const before = tokenizer.decode(ids, { skip_special_tokens: true })
         ids.push(id)
         const text = tokenizer.decode(ids, { skip_special_tokens: true }).slice(before.length)
@@ -158,17 +159,19 @@ export async function loadWriter(
       const state = await readStory(ids), first = all(state)
       const lower = guess.toLowerCase()
       const spellings = [...new Set([guess, lower, lower[0].toUpperCase() + lower.slice(1)])]
-      const scored: Option[] = []
+      const scored: Awaited<ReturnType<typeof spelled>>[] = []
       for (const s of spellings) {
         const word = tokenizer(s, { add_special_tokens: false }).input_ids.tolist()[0].map(Number)
-        scored.push({ ...(await spelled(state, first, word)).option, word: s })
+        const { ids, option } = await spelled(state, first, word)
+        scored.push({ ids, option: { ...option, word: s } })
       }
-      const chosen = scored.reduce((a, b) => (b.odds.Medium > a.odds.Medium ? b : a))
+      // Fix the capitals only when the AI recognises the word here, as with names.
+      const chosen = scored.reduce((a, b) => (b.option.odds.Medium > Math.max(a.option.odds.Medium, 0.001) ? b : a))
       const picked = await follow(state, first, [sample(first[NAMES.indexOf(temperature)], (i) => startsWord[i])], (s) => {
         const id = sample(softmax(s.logits, temperature))
         return continuesWord[id] ? id : undefined
       })
-      return { ids: [...ids, ...picked.ids], guess: { ...chosen, word: guess }, picked: picked.option }
+      return { ids: [...ids, ...chosen.ids], guess: chosen.option, picked: picked.option }
     },
   }
 }

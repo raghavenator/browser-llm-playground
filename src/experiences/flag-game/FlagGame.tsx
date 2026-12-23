@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
+import { Confetti } from '../../shared/Confetti.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
 import { FLAGS, type Flag } from './flags.ts'
@@ -73,7 +74,7 @@ export function FlagGame() {
         setReplies((r) => [...r, !final.length ? "I couldn't draw anything from that. Try naming the colors."
           : isSure(final) ? `My guess is ${final[0].flag.name}, but that's not it. What should I change?`
           : `I'm leaning towards ${final[0].flag.name}, but it's too close to call. Can you add a detail?`])
-        input.current?.focus()
+        input.current?.focus({ preventScroll: true })
       }
     }
     if (!SPEEDS[speed]) return finish()
@@ -130,7 +131,7 @@ export function FlagGame() {
     setOutcome(undefined)
     if (next !== target) setPeeked(false)
     setPlaying(false)
-    input.current?.focus()
+    input.current?.focus({ preventScroll: true })
   }
   function changeMode(next: Mode) {
     if (next === mode) return
@@ -148,6 +149,7 @@ export function FlagGame() {
 
   return (
     <main>
+      {outcome === 'won' && <Confetti />}
       <header>
         <div>
           <h1>Flag Describer</h1>
@@ -166,7 +168,7 @@ export function FlagGame() {
           </div>
           <div className="flags">
             <figure><figcaption>Your flag: <strong>{target.name}</strong></figcaption>
-              {hidden ? <button className="flag cover" onClick={() => { setPeeked(true); input.current?.focus() }}>Reveal flag<small>costs {PEEK_COST} points</small></button>
+              {hidden ? <button className="flag cover" onClick={() => { setPeeked(true); input.current?.focus({ preventScroll: true }) }}>Reveal flag<small>costs {PEEK_COST} points</small></button>
                 : <FlagSvg key={target.name} spec={target} label="The flag to describe" />}
             </figure>
             <figure><figcaption>The AI's drawing</figcaption>

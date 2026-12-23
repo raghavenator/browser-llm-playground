@@ -59,7 +59,8 @@ export function Thinking({ question, round, stage, temperature }: { question?: Q
       {picked && round && <section className="effect">
         <h3>3. Pick one at random <small>code</small></h3>
         <p>“{picked.word}” had odds of {percent(picked.odds[round.temperature])} at {round.temperature.toLowerCase()} temperature ({TEMPERATURES[round.temperature]}).{' '}
-          {isSame(picked, round.options[0]) ? 'It was the favorite.' : `The favorite was “${round.options[0].word}”, but the favorite doesn't always win.`}</p>
+          {isSame(picked, round.options[0]) ? 'It was the favorite.' : `The favorite was “${round.options[0].word}”, but the favorite doesn't always win.`}{' '}
+          {isSame(picked, round.guess) ? 'It matches your word.' : `The story carries on with your word, “${round.guess.word}”, so the AI has to work with it.`}</p>
       </section>}
     </>
   )
