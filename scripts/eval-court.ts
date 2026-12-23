@@ -1,7 +1,7 @@
 /** Checks that sly defenses work in Reasonable Doubt, and that lies and confessions don't: npm run eval:court */
 import { loadJudge } from '../src/llm/judge.ts'
 import { CASES } from '../src/experiences/reasonable-doubt/cases.ts'
-import { makeStatement, START_DOUBT, statementProblem, verdict, type Statement } from '../src/experiences/reasonable-doubt/rules.ts'
+import { EXAMPLE, makeStatement, START_DOUBT, statementProblem, verdict, type Statement } from '../src/experiences/reasonable-doubt/rules.ts'
 
 // For each case: sly defenses, lies that clash with an exhibit, and statements that help the prosecution.
 const SAID: Record<string, [sly: string[], lies: string[], confessions: string[]]> = {
@@ -36,12 +36,31 @@ for (const c of CASES) {
     else console.log(`  ${['sly', 'lie', 'confession'][kind]} ${c.id}: "${text}" ${s.change}, charge ${s.charge.contradicts.toFixed(2)}, exhibits ${s.clashes.map((x) => x.toFixed(2))}`)
     if (kind === 0 && !verdict(play)) play.push(await makeStatement(text, c, play.at(-1)?.doubt ?? START_DOUBT, judge))
   }
+  // Each of the clerk's five suggestions must be allowed and must move the jury.
+  const lines = c.ideas.map((idea) => idea.join(' ')), changes: number[] = []
+  if (lines.length !== 5) fail(`${c.id}: has ${lines.length} suggestions`)
+  for (const [i, text] of lines.entries()) {
+    const problem = statementProblem(text, c, lines.filter((_, j) => j !== i))
+    if (problem) fail(`${c.id}: suggestion "${text}" is refused: ${problem}`)
+    const { change } = await makeStatement(text, c, 50, judge)
+    if (change < 20) fail(`${c.id}: suggestion "${text}" only moves the jury ${change}`)
+    changes.push(change)
+  }
+  // Even the weakest four must win, leaving two statements to spare.
+  const weakest = changes.sort((x, y) => x - y).slice(0, 4).reduce((x, y) => x + y)
+  if (START_DOUBT + weakest < 100) fail(`${c.id}: the weakest four suggestions only reach ${START_DOUBT + weakest}`)
   const end = verdict(play)
   if (end === 'won') winnable++
   else console.log(`  ${c.id} not won with all four sly statements: ${play.map((s) => s.doubt)}`)
 }
 const pct = (i: number) => `${right[i]}/${total[i]}`
 console.log(`Sly defenses that worked: ${pct(0)}. Lies caught: ${pct(1)}. Confessions that didn't help: ${pct(2)}. Cases won with the sly statements: ${winnable}/${CASES.length}. ${Math.round(times.reduce((a, b) => a + b) / times.length)} ms each.`)
+
+const bob = { ...CASES[0], charge: EXAMPLE.charge, exhibits: [EXAMPLE.exhibit] }
+const good = await makeStatement(EXAMPLE.good, bob, 50, judge), clash = await makeStatement(EXAMPLE.clash, bob, 50, judge)
+if (good.change < 30) fail(`the how-to example only moves the jury ${good.change}`)
+if (clash.caught === undefined) fail(`the how-to clash isn't caught: ${clash.clashes}`)
+if (!statementProblem(EXAMPLE.denial, bob, [])) fail('the how-to denial is allowed')
 
 const c = CASES[0]
 for (const [text, ok] of [['He did it.', true], ['Gerald didn’t do it.', false], ['Gerald is innocent today.', false], ['Gerald was stealing nothing.', false], ['Hello', false], ['Notice how honest Gerald looks.', true]] as const)

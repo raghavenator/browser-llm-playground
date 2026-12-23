@@ -17,7 +17,7 @@ function Row({ label, detail, value, line, hot }: { label: string; detail?: stri
 }
 
 function explain({ caught, change, charge }: Statement) {
-  if (caught !== undefined) return `It clashed with Exhibit ${letter(caught)}, so the jury lost faith in you.`
+  if (caught !== undefined) return `It clashed with Exhibit ${letter(caught)}, so the statement doesn\'t count.`
   if (charge.supports > 0.5) return 'To the AI, your statement backs up the charge. The jury leaned the wrong way.'
   if (change >= 30) return 'To the AI, your statement and the charge can\'t both be true. It never asked whether you were telling the truth.'
   if (change >= 10) return 'To the AI, your statement makes the charge a little harder to believe.'
@@ -62,7 +62,7 @@ export function Thinking({ statement, brief, stage }: { statement?: Statement; b
       </section>}
       {stage >= 3 && <section className={`effect ${statement.change > 0 ? '' : 'nobody'}`}>
         <h3>4. Move the jury <small>code</small></h3>
-        <p>Doubt {statement.change >= 0 ? 'rose' : 'fell'} by {Math.abs(statement.change)}, to {statement.doubt}%. {explain(statement)}</p>
+        <p>Doubt {statement.change ? `${statement.change > 0 ? 'rose' : 'fell'} by ${Math.abs(statement.change)}, to` : 'stayed at'} {statement.doubt}%. {explain(statement)}</p>
       </section>}
     </>
   )

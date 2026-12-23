@@ -1,12 +1,12 @@
 import type { Fit, Judge } from '../../llm/judge.ts'
 import type { Case } from './cases.ts'
 
-export const MAX_STATEMENTS = 5
+export const MAX_STATEMENTS = 6
 export const MAX_OBJECTIONS = 3
 /** Above this, a statement counts as contradicting an exhibit. */
 export const CLASH = 0.85
-export const START_DOUBT = 10
-const GAIN = 45, HARM = 40, PENALTY = 10
+export const START_DOUBT = 20
+const GAIN = 45, HARM = 40
 /** A good lawyer never just denies it. */
 const DENIALS = ['not', 'never', 'no', 'none', 'nobody', 'nothing', 'neither', 'nor', 'innocent', 'guilty', 'guilt', 'false', 'falsely', 'untrue', 'deny', 'denies', 'denied', 'cannot', 'accused', 'accusation']
 export const DENIAL_EXAMPLES = ['not', 'never', 'no', 'innocent']
@@ -53,9 +53,25 @@ export async function makeStatement(text: string, { charge, exhibits }: Case, do
   const supports = there.supports, contradicts = mean('contradicts') * (1 - supports)
   const clashes = exhibits.map((_, i) => Math.min(rest[i * 2].contradicts, rest[i * 2 + 1].contradicts))
   const worst = clashes.indexOf(Math.max(...clashes)), caught = clashes[worst] >= CLASH ? worst : undefined
-  const wanted = caught !== undefined ? -PENALTY : Math.round(contradicts * GAIN - supports * HARM)
+  // An objection only strikes the statement out, since the judge sometimes objects to a fair point.
+  const wanted = caught !== undefined ? 0 : Math.round(contradicts * GAIN - supports * HARM)
   const next = Math.max(0, Math.min(100, doubt + wanted))
   return { text, pieces, charge: { supports, contradicts, neither: Math.max(0, 1 - supports - contradicts) }, clashes, caught, change: next - doubt, doubt: next, ms }
+}
+
+/** Shown in "How to win"; checked by npm run eval:court. */
+export const EXAMPLE = {
+  charge: 'Bob stole the car.', exhibit: 'Bob drove the car home.',
+  good: 'Bob bought the car last week.', clash: 'Bob took the bus home.', denial: 'Bob did not steal the car.',
+}
+
+/** What the clerk whispers, based on how the last statement went. */
+export function advice(last?: Statement) {
+  if (!last) return 'Don\'t deny it, explain it. Give an innocent reason for what happened.'
+  if (last.caught !== undefined) return 'The exhibits are facts, so don\'t fight them. Give an innocent reason for them.'
+  if (last.charge.supports > 0.5) return 'That sounded like a confession! Say something that would make the charge impossible.'
+  if (last.change < 20) return 'Too vague. Say something that can\'t be true if the charge is, like who allowed it or why it was fine.'
+  return 'That worked! Now try a different excuse. Permission, payment and good intentions all go down well.'
 }
 
 export function verdict(statements: Statement[]): 'won' | 'lost' | undefined {

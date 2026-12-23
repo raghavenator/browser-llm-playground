@@ -5,7 +5,7 @@ import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
 import { CASES, type Case } from './cases.ts'
-import { DENIAL_EXAMPLES, makeStatement, MAX_OBJECTIONS, MAX_STATEMENTS, START_DOUBT, statementProblem, verdict, type Statement } from './rules.ts'
+import { advice, DENIAL_EXAMPLES, EXAMPLE, makeStatement, MAX_OBJECTIONS, MAX_STATEMENTS, START_DOUBT, statementProblem, verdict, type Statement } from './rules.ts'
 import { Scales } from './Scales.tsx'
 import { LAST_STAGE, letter, Thinking } from './Thinking.tsx'
 
@@ -29,6 +29,8 @@ export function ReasonableDoubt() {
   const [statements, setStatements] = useState<Statement[]>([])
   const [text, setText] = useState('')
   const [error, setError] = useState('')
+  const [finished, setFinished] = useState(false) // the clerk finishes one sentence per case
+  const [showHow, setShowHow] = useState(() => !Number(localStorage.getItem(WINS))) // open for new players until their first statement
   const [busy, setBusy] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [stage, setStage] = useState(0)
@@ -81,6 +83,7 @@ export function ReasonableDoubt() {
       const next = await makeStatement(said, brief, doubt, judge)
       if (mine !== trial.current) return
       setStatements([...statements, next])
+      setShowHow(false)
       setViewing(statements.length)
       setText('')
       setStage(0)
@@ -97,18 +100,27 @@ export function ReasonableDoubt() {
     setStatements([])
     setText('')
     setError('')
+    setFinished(false)
     setBusy(false)
     setPlaying(false)
     setStage(0)
     setViewing(0)
   }
+  function suggest(line: string) {
+    setText(line)
+    setError('')
+    const box = input.current
+    box?.focus()
+    requestAnimationFrame(() => box?.setSelectionRange(line.length, line.length))
+  }
+  const opened = brief.ideas.find(([opening]) => opening === text.trim())
   const nextCase = () => open(pickCase([...seen.current]))
 
   const status = playing || busy ? 'The judge is reading your statement…'
     : outcome === 'won' ? brief.won
     : outcome === 'lost' ? brief.lost
     : last ? reaction(last)
-    : 'Counselor, how does your client explain this?'
+    : brief.question
 
   return (
     <main>
@@ -116,7 +128,7 @@ export function ReasonableDoubt() {
       <header>
         <div>
           <h1>Reasonable Doubt</h1>
-          <p>You're the lawyer for some very suspicious clients. Find the words that make an AI judge doubt the charge.</p>
+          <p>You're the lawyer for some very suspicious clients. Make up innocent explanations until an AI judge doubts the charge.</p>
           <ModelBadge model="judge" />
         </div>
         <div className="head-side">
@@ -127,6 +139,22 @@ export function ReasonableDoubt() {
 
       <div className="columns">
         <div className="game">
+          <details className="how" open={showHow} onToggle={(e) => setShowHow(e.currentTarget.open)}>
+            <summary>How to win</summary>
+            <ol>
+              <li><strong>Make up an innocent explanation</strong> for what your client did. It doesn't have to be true.</li>
+              <li><strong>Work with the exhibits.</strong> The judge treats them as facts, so contradicting one gets an objection.</li>
+              <li><strong>Get doubt to 100%</strong> within {MAX_STATEMENTS} statements. Two or three good ones will do it.</li>
+            </ol>
+            <div className="example">
+              <p>Say the charge is <em>“{EXAMPLE.charge}”</em> and Exhibit A is <em>“{EXAMPLE.exhibit}”</em></p>
+              <ul>
+                <li className="yes">“{EXAMPLE.good}” <small>An innocent reason that fits the exhibit.</small></li>
+                <li className="nope">“{EXAMPLE.clash}” <small>Contradicts Exhibit A.</small></li>
+                <li className="nope">“{EXAMPLE.denial}” <small>Just a denial. Words like “not” are banned.</small></li>
+              </ul>
+            </div>
+          </details>
           <article className="brief">
             <p className="stamp">{brief.kind}</p>
             <h2>The case of {brief.client}</h2>
@@ -141,7 +169,7 @@ export function ReasonableDoubt() {
           <div className="bench">
             <Scales doubt={doubt} />
             <div>
-              <p className="doubt"><strong>{doubt}%</strong> doubt <span>of 100%</span></p>
+              <p className="doubt"><strong>{doubt}%</strong> doubt <span>(100% wins)</span></p>
               <p className="gavels" role="img" aria-label={`${objections} of ${MAX_OBJECTIONS} objections`}>{Array.from({ length: MAX_OBJECTIONS }, (_, i) => <i key={i} className={i < objections ? 'used' : ''}>✕</i>)}<span>objections</span></p>
             </div>
           </div>
@@ -154,13 +182,21 @@ export function ReasonableDoubt() {
           : state.status !== 'ready' ? <ModelLoader state={state} load={load} size={35} />
           : <form onSubmit={send}>
               <div className="write">
-                <textarea ref={input} rows={1} value={text} maxLength={160} aria-label="Your statement to the court" placeholder="Your honor, the truth is…"
+                <textarea ref={input} rows={1} value={text} maxLength={160} aria-label="Your innocent explanation" placeholder="Make up an innocent explanation…"
                   onChange={(e) => { setText(e.target.value); setError('') }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} />
                 <button className="primary" disabled={!text.trim() || busy || playing}>State it</button>
               </div>
               {error && <p className="error" role="alert">{error}</p>}
-              <p className="note">Statement {Math.min(statements.length + (playing ? 0 : 1), MAX_STATEMENTS)} of {MAX_STATEMENTS}. Keep it clear of the exhibits, or you'll draw an objection.</p>
+              <section className="clerk" aria-label="Suggestions from your clerk">
+                <p><strong>Your clerk whispers:</strong> {advice(last)}</p>
+                <div className="ideas">{brief.ideas.map(([opening]) => (
+                  <button key={opening} type="button" aria-pressed={opened?.[0] === opening} disabled={busy || playing || statements.some((s) => s.text.startsWith(opening))} onClick={() => suggest(`${opening} `)}>{opening}…</button>
+                ))}</div>
+                {opened && <p className="finish">{finished ? 'Your clerk has already finished one for you. This one\'s yours.'
+                  : <>Now finish the sentence your way. <button type="button" onClick={() => { setFinished(true); suggest(opened.join(' ')) }}>Finish it for me (once per case)</button></>}</p>}
+              </section>
+              <p className="note">Statement {Math.min(statements.length + (playing ? 0 : 1), MAX_STATEMENTS)} of {MAX_STATEMENTS}. {MAX_OBJECTIONS} objections lose the case.</p>
               <p className="struck"><span>Struck from the record:</span> {[...DENIAL_EXAMPLES, ...brief.banned.slice(0, 3)].map((w) => <s key={w}>{w}</s>)}</p>
             </form>}
 
