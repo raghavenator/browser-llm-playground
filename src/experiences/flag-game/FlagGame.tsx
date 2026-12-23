@@ -165,7 +165,7 @@ export function FlagGame() {
             {(Object.keys(MODES) as Mode[]).map((m) => <button key={m} aria-pressed={m === mode} onClick={() => changeMode(m)}>{MODES[m]}</button>)}
           </div>
           <div className="flags">
-            <figure><figcaption>{fromMemory ? <>Your flag: <strong>{target.name}</strong></> : 'Your flag'}</figcaption>
+            <figure><figcaption>Your flag: <strong>{target.name}</strong></figcaption>
               {hidden ? <button className="flag cover" onClick={() => { setPeeked(true); input.current?.focus() }}>Reveal flag<small>costs {PEEK_COST} points</small></button>
                 : <FlagSvg spec={target} label="The flag to describe" />}
             </figure>
