@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { createModelClient, type LoadProgress } from './client.ts'
 import type { Doodler } from './doodler.ts'
 import type { Embed } from './embedder.ts'
+import type { Feeler } from './feeler.ts'
 import type { Judge } from './judge.ts'
 import type { ModelName } from './worker.ts'
 import type { Writer } from './writer.ts'
@@ -50,6 +51,10 @@ export const useDoodler = () => ({ ...doodles.useStore(), doodler })
 const court = createStore('judge', 'judge-loaded')
 const judge: Judge = { weigh: (pairs) => court.run('weigh', pairs) }
 export const useJudge = () => ({ ...court.useStore(), judge })
+
+const heart = createStore('feeler', 'feeler-loaded')
+const feeler: Feeler = { feel: (texts) => heart.run('feel', texts) }
+export const useFeeler = () => ({ ...heart.useStore(), feeler })
 
 const storyWriter = createStore('writer', 'writer-loaded')
 const writer: Writer = {

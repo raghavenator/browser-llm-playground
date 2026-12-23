@@ -1,5 +1,6 @@
 import { loadDoodler } from './doodler.ts'
 import { loadEmbedder } from './embedder.ts'
+import { loadFeeler } from './feeler.ts'
 import { loadJudge } from './judge.ts'
 import { loadWriter } from './writer.ts'
 
@@ -7,6 +8,7 @@ type Progress = Parameters<typeof loadEmbedder>[1]
 const MODELS = {
   embedder: async (p: Progress) => ({ embed: await loadEmbedder('wasm', p) }),
   doodler: (p: Progress) => loadDoodler('wasm', p),
+  feeler: (p: Progress) => loadFeeler('wasm', p),
   judge: (p: Progress) => loadJudge('wasm', p),
   writer: (p: Progress) => loadWriter('wasm', p),
 }

@@ -1,6 +1,7 @@
 import '@fontsource-variable/bricolage-grotesque/wght.css'
 import '@fontsource-variable/grandstander/wght.css'
 import '@fontsource-variable/playpen-sans/wght.css'
+import '@fontsource-variable/fredoka/wght.css'
 import '@fontsource/bangers'
 import '@fontsource/cabin-sketch/700.css'
 import '@fontsource/special-elite'

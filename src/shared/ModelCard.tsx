@@ -21,6 +21,11 @@ const MODELS = {
     kind: 'Text classifier', size: '27 MB', parameters: '24.6 million', smaller: '7,100',
     about: 'A language model that judges but can\'t write. It reads two sentences and says whether the first supports the second, contradicts it, or neither. It\'s a slimmed-down BERT made for phones, taught with hundreds of thousands of sentence pairs.',
   },
+  feeler: {
+    name: 'MiniLM Emotions', full: 'MiniLMv2-goemotions-v2-onnx', url: 'https://huggingface.co/minuva/MiniLMv2-goemotions-v2-onnx',
+    kind: 'Emotion classifier', size: '30 MB', parameters: '30.3 million', smaller: '5,800',
+    about: 'A language model that reads feelings but can\'t write. It learned from tens of thousands of Reddit comments that people had labeled with 28 feelings, from admiration to surprise, and it scores a message for all of them at once.',
+  },
 }
 type Name = keyof typeof MODELS
 

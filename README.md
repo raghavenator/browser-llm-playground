@@ -12,6 +12,8 @@ Small AI games that run entirely in the browser. No server, no API keys.
 
 **Reasonable Doubt**: defend absurd fictional clients in front of an AI judge (`mobilebert-uncased-mnli`, 27 MB) that checks whether sentences contradict each other, but not whether they're true.
 
+**Poker Face**: hide how you really feel and bluff an emoji-faced AI (`MiniLMv2-goemotions-v2`, 30 MB) that reads 28 feelings in what you write.
+
 ```
 npm install
 npm run dev     # play locally
@@ -20,6 +22,7 @@ npm run eval:clues    # check how well MiniLM follows clues
 npm run eval:next     # play Next Word automatically and check the odds
 npm run eval:doodles  # check Doodle Duel's words on real doodles (downloads samples)
 npm run eval:court    # check that sly defenses work and lies get caught
+npm run eval:poker    # check that every bluff can work and honest messages get caught
 npm run build   # static site in dist/
 ```
 
@@ -36,6 +39,8 @@ npm run build   # static site in dist/
 - `src/experiences/doodle-duel/rules.ts`: Doodle Duel's words and scoring
 - `src/llm/judge.ts`: decides whether two sentences support or contradict each other
 - `src/experiences/reasonable-doubt/cases.ts`: the cases; add new ones here
+- `src/llm/feeler.ts`: scores the feelings in a message
+- `src/experiences/poker-face/hands.ts`: the hands; add new ones here
 
 ## Publishing
 Push to `main` on GitHub, then set Settings > Pages > Source to "GitHub Actions".

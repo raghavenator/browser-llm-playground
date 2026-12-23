@@ -10,11 +10,13 @@
     "eval": "node scripts/eval.ts",
     "eval:clues": "node scripts/eval-clues.ts",
     "eval:court": "node scripts/eval-court.ts",
+    "eval:poker": "node scripts/eval-poker.ts",
     "eval:doodles": "node scripts/eval-doodles.ts",
     "eval:next": "node scripts/eval-next-word.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource-variable/grandstander": "^5.3.1",
     "@fontsource-variable/playpen-sans": "^5.3.1",
     "@fontsource/bangers": "^5.3.1",

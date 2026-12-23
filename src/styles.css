@@ -65,6 +65,16 @@
   --band: #4a1ca6; --accent: #ff9ccb; --button: #cf1a70; --accent-soft: #6a2059; --pop: #ffd21f;
 }
 
+[data-game=poker] {
+  --ink: #2a1b12; --muted: #6d5647; --line: #e6cfa6; --card: #fffdf6; --page: #ffedb8; --field: #92745a; --filler: #fff4d3; --track: #f4dfb0; --bar: #d9a441; --sand: #ffe3cf;
+  --band: #c8203a; --accent: #b51831; --button: #c8203a; --accent-soft: #ffd9d6; --felt: #17805c; --felt-dark: #0f6245;
+  --display: "Fredoka Variable", system-ui, sans-serif;
+}
+[data-theme=dark][data-game=poker] {
+  --ink: #fbf0df; --muted: #cbb49b; --line: #54402f; --card: #2c2018; --page: #1b130d; --field: #927a63; --filler: #3a2b20; --track: #453326; --bar: #c08a2c; --sand: #4b3020;
+  --band: #8d1328; --accent: #ff9d9d; --button: #c12a40; --accent-soft: #5b2229; --felt: #11583f; --felt-dark: #0b3f2d;
+}
+
 * { box-sizing: border-box; }
 html { scrollbar-gutter: stable; }
 body { margin: 0; overflow-x: clip; }
@@ -337,6 +347,52 @@ html[data-theme=dark][data-game=court] { background: radial-gradient(rgb(160 120
 .actions.big button { font-size: 1.15rem !important; padding: 10px 20px 12px; }
 code.special { background: none !important; color: var(--muted); padding-inline: 2px; }
 
+/* Poker Face: a card table where everything is an emoji. */
+[data-game=poker] header::after { height: 34px; background: 50% 0 / 280px 34px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 34'%3E%3Cg font-size='25'%3E%3Ctext x='5' y='25'%3E😄%3C/text%3E%3Ctext x='45' y='25'%3E😡%3C/text%3E%3Ctext x='85' y='25'%3E😍%3C/text%3E%3Ctext x='125' y='25'%3E😱%3C/text%3E%3Ctext x='165' y='25'%3E🤢%3C/text%3E%3Ctext x='205' y='25'%3E😭%3C/text%3E%3Ctext x='245' y='25'%3E😲%3C/text%3E%3C/g%3E%3C/svg%3E"); top: calc(100% - 14px); }
+[data-game=poker] header { margin-bottom: 42px; padding-bottom: 32px; }
+[data-game=poker] :is(h1, h2, h3, button, .status, dd) { letter-spacing: 0; font-weight: 600; }
+[data-game=poker] h1 { font-size: clamp(2.4rem, 5vw, 3.2rem); } [data-game=poker] h2 { font-size: 1.35rem; } [data-game=poker] h3 { font-size: 1.1rem; }
+[data-game=poker] :is(button, textarea) { border-radius: 16px; } [data-game=poker] .clues button { font-weight: 400; }
+[data-game=poker] .how { border-radius: 16px; } [data-game=poker] .how summary { font-weight: 600; font-size: 1.3rem; }
+.felt { position: relative; scroll-margin: 14px; display: grid; gap: 16px; padding: 20px; border: 10px solid #8a4f27; border-radius: 34px; background: radial-gradient(var(--felt), var(--felt-dark)); box-shadow: inset 0 4px 14px rgb(0 0 0 / .35), 0 8px 20px var(--shade); color: #fff; }
+/* The conversation: Moji on the left, the player on the right. */
+.talk { display: grid; gap: 12px; padding-top: 16px; border-top: 2px dashed rgb(255 255 255 / .3); scroll-margin: 16px; }
+.talk:first-child { padding: 0; border: 0; }
+.line { display: flex; gap: 14px; align-items: center; margin-right: 12%; } .line.you { justify-content: flex-end; margin: 0 0 0 12%; gap: 10px; }
+.line > span { flex: none; font-size: 2.2rem; line-height: 1; } .line.latest > span { font-size: 4.2rem; } .line.latest { margin-right: 0; }
+.line p { padding: 8px 16px; border-radius: 18px 18px 18px 5px; background: var(--card); color: var(--ink); }
+.line .status { min-height: 0; padding: 12px 18px; font-size: 1.2rem; }
+[data-game=poker] .said { padding: 8px 16px; border: 3px solid transparent; border-radius: 18px 18px 5px 18px; background: #ffd95a; color: #2a1b12; font: 1.05rem/1.4 var(--body); text-align: left; opacity: 1; overflow-wrap: anywhere; }
+[data-game=poker] .said[aria-pressed=true] { border-color: #fff; }
+.moji { filter: drop-shadow(0 4px 4px rgb(0 0 0 / .35)); animation: pop .35s; }
+.talk form { padding: 14px; border-radius: 20px 20px 5px 20px; background: rgb(0 0 0 / .24); margin-left: 6%; }
+.talk .note { color: rgb(255 255 255 / .88); } .talk .error { padding: 6px 12px; border-radius: 10px; background: var(--card); }
+.moji.reading { animation: ponder .7s ease-in-out infinite alternate; } .moji.fooled { animation: party .5s 3; }
+@keyframes ponder { from { rotate: -9deg; } to { rotate: 9deg; } } @keyframes party { 25% { rotate: -14deg; scale: 1.15; } 75% { rotate: 14deg; scale: 1.15; } }
+.deal { display: grid; grid-template-columns: 118px 1fr 118px; gap: 14px; align-items: center; }
+.pcard { position: relative; display: grid; place-content: center; justify-items: center; height: 158px; background: #fffdf8; color: #2a1b12; border-radius: 14px; box-shadow: 0 5px 10px rgb(0 0 0 / .35); rotate: -4deg; animation: dealt .45s cubic-bezier(.2, 1.3, .5, 1) backwards; }
+.pcard.fake { rotate: 4deg; animation-delay: .15s; outline: 4px solid #ffcf33; }
+.pcard b { font-size: 3.6rem; line-height: 1.15; } .pcard small { font: 600 .95rem var(--display); } .pcard i { position: absolute; font-style: normal; font-size: 1rem; top: 6px; left: 8px; } .pcard i + i { inset: auto 8px 6px auto; rotate: 180deg; }
+.pcard span { font-size: .8rem; color: #6d5647; }
+@keyframes dealt { from { translate: 60px -160px; rotate: 70deg; opacity: 0; } }
+.arrow { text-align: center; font: 600 1.1rem/1.3 var(--display); } .arrow b { display: block; font-size: 2.2rem; line-height: 1.1; }
+/* The story and its question: the first thing to read, so it's the brightest thing on the table. */
+/* It stays in view while the conversation scrolls under it. */
+.tale { position: sticky; top: 10px; z-index: 3; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 16px 20px; background: #ffd95a; color: #2a1b12; border-radius: 18px; box-shadow: 0 5px 10px rgb(0 0 0 / .35); font-size: 1.1rem; animation: pop .35s; }
+.tale h2 { margin-top: 6px; color: #9c1127; font-size: 1.5rem !important; line-height: 1.2; }
+.tale > span { font-size: 3.4rem; line-height: 1; }
+.pot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; border: 5px dashed #fff; background: #c8203a; color: #fff; font: 700 1.05rem/1 var(--display); box-shadow: 0 0 0 2px #c8203a, 0 3px 5px rgb(0 0 0 / .4); }
+.chip:nth-of-type(2) { background: #2456c4; box-shadow: 0 0 0 2px #2456c4, 0 3px 5px rgb(0 0 0 / .4); } .chip:nth-of-type(3) { background: #26221f; box-shadow: 0 0 0 2px #26221f, 0 3px 5px rgb(0 0 0 / .4); }
+.chip { margin: 2px; } .chip.gone { opacity: .3; } .chip.won { animation: party .5s 3; }
+.starters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .starters button { padding: 5px 14px; font: 1rem/1.4 var(--body) !important; }
+.score { display: flex; flex-wrap: wrap; gap: 8px; } .score li { display: grid; place-items: center; min-width: 62px; padding: 6px 8px; border-radius: 14px; background: var(--track); font: 600 .9rem var(--display); } .score li b { font-size: 1.6rem; line-height: 1.2; } .score .now { outline: 3px solid var(--accent); }
+.moods { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; height: 116px; text-align: center; border-bottom: 2px solid var(--line); }
+.moods li { display: grid; justify-items: center; font-size: .8rem; } .moods b { line-height: 1.15; transition: font-size .5s cubic-bezier(.3, 1.6, .5, 1); } .moods li:not(.biggest) b { filter: grayscale(.5); } .moods .biggest { font-weight: 700; }
+.pulls { display: flex; flex-wrap: wrap; gap: 4px 5px; font-size: 1.1rem; } .pulls span { padding: 2px 7px; border-radius: 8px; background: color-mix(in srgb, var(--accent) calc(var(--pull) * 45%), transparent); }
+.rain { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; } .rain i { position: absolute; top: -60px; font-style: normal; font-size: 2.2rem; animation: rain 2.6s linear both; }
+@keyframes rain { to { translate: 0 calc(100vh + 80px); rotate: 300deg; } }
+
 /* About the model */
 header .badge { margin-top: 12px; padding: 3px 12px; font-size: .9rem; border-radius: 99px; }
 .model { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 32px; margin-top: 44px; padding: 26px 28px; background: var(--accent-soft); border-radius: 16px; scroll-margin-top: 16px; }
@@ -401,7 +457,8 @@ data { text-align: right; font-variant-numeric: tabular-nums; }
   .model { padding: 20px 18px; } .model dd { font-size: 1.2rem; }
   .exhibits { grid-template-columns: 1fr; } .brief { padding: 28px 16px 18px; } .sticker { width: 78px; height: 78px; font-size: 2.6rem; } .brief h2, .brief > p:not([class]) { padding-right: 4.6rem; }
   .bench { grid-template-columns: 112px minmax(0, 1fr); padding: 12px; gap: 6px 14px; } [data-game=court] .bench .status { font-size: 1.2rem; padding: 8px 12px; } .jury { grid-template-columns: repeat(5, 1fr); justify-items: center; } .jury svg { max-width: 46px; } .pow span { font-size: 2.8rem; }
+  .felt { padding: 14px 12px; border-width: 7px; border-radius: 26px; } .line { gap: 10px; } .line.latest > span { font-size: 3.2rem; } .line .status { font-size: 1.1rem; padding: 9px 14px; } .talk form { margin-left: 0; padding: 12px; } .deal { grid-template-columns: 100px 1fr 100px; gap: 6px; } .pcard { height: 140px; } .pcard i + i { display: none; } .tale { gap: 10px; padding: 14px; } .tale > span { font-size: 2.5rem; } .tale h2 { font-size: 1.35rem !important; } .arrow { font-size: .95rem; }
   .flags { gap: 10px; } .story { padding: 20px 18px 20px 32px; font-size: 1.15rem; min-height: 200px; } .story::before { left: 13px; } aside { padding: 16px; }
   .guesses li { grid-template-columns: 38px 6rem 1fr 2.6rem; gap: 8px; } .bars li { grid-template-columns: 8.5rem 1fr 2.4rem; gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .confetti { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .confetti, .rain { display: none; } }
