@@ -1,9 +1,9 @@
-import type { Embed, EmbedResult } from './embedder.ts'
+import type { ModelName } from './worker.ts'
 
 export interface LoadProgress { loaded: number; total: number }
 
-/** Runs the model in a web worker so the page stays responsive. */
-export function createModelClient(onProgress: (p: LoadProgress) => void) {
+/** Runs one model in its own web worker so the page stays responsive. */
+export function createModelClient(model: ModelName, onProgress: (p: LoadProgress) => void) {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
   const pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>()
   const files = new Map<string, LoadProgress>()
@@ -34,6 +34,9 @@ export function createModelClient(onProgress: (p: LoadProgress) => void) {
     pending.set(id, { resolve, reject })
     worker.postMessage({ id, ...msg })
   })
-  const embed: Embed = (texts) => call<EmbedResult>({ type: 'embed', texts })
-  return { load: () => call<true>({ type: 'load' }), embed, dispose: () => worker.terminate() }
+  return {
+    load: () => call<true>({ load: model }),
+    run: <T,>(method: string, ...args: unknown[]) => call<T>({ method, args }),
+    dispose: () => worker.terminate(),
+  }
 }

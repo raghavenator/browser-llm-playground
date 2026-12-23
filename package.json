@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "eval": "node scripts/eval.ts",
-    "eval:clues": "node scripts/eval-clues.ts"
+    "eval:clues": "node scripts/eval-clues.ts",
+    "eval:next": "node scripts/eval-next-word.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

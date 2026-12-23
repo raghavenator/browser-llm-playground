@@ -1,9 +1,11 @@
 import type { ComponentType } from 'react'
 import { ClueMaster } from './clue-master/ClueMaster.tsx'
 import { FlagGame } from './flag-game/FlagGame.tsx'
+import { NextWord } from './next-word/NextWord.tsx'
 
 /** Add new games here. main.tsx shows them in the menu; the first is the default. */
 export const EXPERIENCES: { id: string; title: string; Component: ComponentType }[] = [
   { id: 'flags', title: 'Flag Describer', Component: FlagGame },
   { id: 'clues', title: 'Clue Master', Component: ClueMaster },
+  { id: 'next-word', title: 'Next Word', Component: NextWord },
 ]

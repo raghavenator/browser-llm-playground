@@ -1,37 +1,50 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { createModelClient, type LoadProgress } from './client.ts'
 import type { Embed } from './embedder.ts'
+import type { ModelName } from './worker.ts'
+import type { Writer } from './writer.ts'
 
 export type ModelState = { status: 'idle' | 'ready' } | { status: 'loading'; progress?: LoadProgress } | { status: 'error'; message: string }
-const LOADED_BEFORE = 'minilm-loaded'
 
-// One model, shared by every open game.
-let state: ModelState = { status: 'idle' }
-let client: ReturnType<typeof createModelClient> | undefined
-const listeners = new Set<() => void>()
-const set = (next: ModelState) => { state = next; listeners.forEach((l) => l()) }
-const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+/** One model, shared by every open game that uses it. */
+function createStore(model: ModelName, loadedBefore: string) {
+  let state: ModelState = { status: 'idle' }
+  let client: ReturnType<typeof createModelClient> | undefined
+  const listeners = new Set<() => void>()
+  const set = (next: ModelState) => { state = next; listeners.forEach((l) => l()) }
+  const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
-const embed: Embed = (texts) => client!.embed(texts)
-
-async function load() {
-  if (state.status === 'loading' || state.status === 'ready') return
-  set({ status: 'loading' })
-  try {
-    client = createModelClient((progress) => { if (state.status === 'loading') set({ status: 'loading', progress }) })
-    await client.load()
-    localStorage.setItem(LOADED_BEFORE, '1')
-    set({ status: 'ready' })
-  } catch (e) {
-    client?.dispose()
-    client = undefined
-    set({ status: 'error', message: e instanceof Error ? e.message : String(e) })
+  async function load() {
+    if (state.status === 'loading' || state.status === 'ready') return
+    set({ status: 'loading' })
+    try {
+      client = createModelClient(model, (progress) => { if (state.status === 'loading') set({ status: 'loading', progress }) })
+      await client.load()
+      localStorage.setItem(loadedBefore, '1')
+      set({ status: 'ready' })
+    } catch (e) {
+      client?.dispose()
+      client = undefined
+      set({ status: 'error', message: e instanceof Error ? e.message : String(e) })
+    }
   }
+  function useStore() {
+    const current = useSyncExternalStore(subscribe, () => state)
+    // Already downloaded on an earlier visit: start from the browser cache.
+    useEffect(() => { if (state.status === 'idle' && localStorage.getItem(loadedBefore)) void load() }, [])
+    return { state: current, load }
+  }
+  return { useStore, run: <T,>(method: string, ...args: unknown[]) => client!.run<T>(method, ...args) }
 }
 
-export function useModel() {
-  const current = useSyncExternalStore(subscribe, () => state)
-  // Already downloaded on an earlier visit: start from the browser cache.
-  useEffect(() => { if (state.status === 'idle' && localStorage.getItem(LOADED_BEFORE)) void load() }, [])
-  return { state: current, load, embed }
+const embedder = createStore('embedder', 'minilm-loaded')
+const embed: Embed = (texts) => embedder.run('embed', texts)
+export const useModel = () => ({ ...embedder.useStore(), embed })
+
+const storyWriter = createStore('writer', 'writer-loaded')
+const writer: Writer = {
+  start: (...args) => storyWriter.run('start', ...args),
+  write: (...args) => storyWriter.run('write', ...args),
+  answer: (...args) => storyWriter.run('answer', ...args),
 }
+export const useWriter = () => ({ ...storyWriter.useStore(), writer })

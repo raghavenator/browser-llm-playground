@@ -1,16 +1,26 @@
-import { loadEmbedder, type Embed } from './embedder.ts'
+import { loadEmbedder } from './embedder.ts'
+import { loadWriter } from './writer.ts'
 
-let embed: Embed | undefined
-self.onmessage = async ({ data }: MessageEvent<{ id: number; type: 'load' | 'embed'; texts?: string[] }>) => {
-  const { id } = data
-  try {
-    if (data.type === 'load') {
-      embed ??= await loadEmbedder('wasm', (p) => self.postMessage({ type: 'progress', p }))
-      self.postMessage({ id, result: true })
-    } else {
-      self.postMessage({ id, result: await embed!(data.texts!) })
+type Progress = Parameters<typeof loadEmbedder>[1]
+const MODELS = {
+  embedder: async (p: Progress) => ({ embed: await loadEmbedder('wasm', p) }),
+  writer: (p: Progress) => loadWriter('wasm', p),
+}
+export type ModelName = keyof typeof MODELS
+
+let model: Record<string, (...args: any[]) => Promise<unknown>> | undefined
+let queue = Promise.resolve()
+// One request at a time: the model can't run two at once.
+self.onmessage = ({ data }: MessageEvent<{ id: number; load?: ModelName; method: string; args: unknown[] }>) => {
+  queue = queue.then(async () => {
+    const { id, load, method, args } = data
+    try {
+      if (load) {
+        model ??= (await MODELS[load]((p) => self.postMessage({ type: 'progress', p }))) as unknown as typeof model
+        self.postMessage({ id, result: true })
+      } else self.postMessage({ id, result: await model![method](...args) })
+    } catch (e) {
+      self.postMessage({ id, error: e instanceof Error ? e.message : String(e) })
     }
-  } catch (e) {
-    self.postMessage({ id, error: e instanceof Error ? e.message : String(e) })
-  }
+  })
 }

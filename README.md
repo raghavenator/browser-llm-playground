@@ -6,21 +6,26 @@ Small AI games that run entirely in the browser. No server, no API keys.
 
 **Clue Master**: give one-word clues for the words you choose, and MiniLM guesses which ones you meant by comparing meanings.
 
+**Next Word**: a 15M-parameter story writer (`llama2.c-stories15M`, 16 MB) writes a story and stops before a word. Guess the word it would choose, then see its real odds. A temperature setting changes how adventurous it is.
+
 ```
 npm install
 npm run dev     # play locally
 npm run eval    # check how well flag descriptions are read
 npm run eval:clues    # check how well MiniLM follows clues
+npm run eval:next     # play Next Word automatically and check the odds
 npm run build   # static site in dist/
 ```
 
 ## Where things are
-- `src/llm/`: loads MiniLM in a web worker; shared by every game
+- `src/llm/`: loads each model in its own web worker; games share them
 - `src/shared/`: speed control, theme button, model loader and number grid
 - `src/experiences/index.ts`: the list of games; add new ones here
 - `src/experiences/flag-game/concepts.ts`: example phrases MiniLM compares against; add wording here to teach it
 - `src/experiences/flag-game/flags.ts`: the flags
 - `src/experiences/clue-master/rules.ts`: Clue Master's rules and word list
+- `src/llm/writer.ts`: writes stories, picks where to stop and works out the odds of whole words
+- `src/experiences/next-word/rules.ts`: Next Word's scoring and story openings
 
 ## Publishing
 Push to `main` on GitHub, then set Settings > Pages > Source to "GitHub Actions".
