@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
+import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
 import { FLAGS, type Flag } from './flags.ts'
@@ -154,6 +155,7 @@ export function FlagGame() {
         <div>
           <h1>Flag Describer</h1>
           <p>{fromMemory ? 'Describe the flag of the country below from memory.' : 'Describe your flag in words.'} The AI can't see it, so it has to draw it and guess.</p>
+          <ModelBadge model="minilm" />
         </div>
         <div className="head-side">
         <button type="button" disabled={busy} onClick={() => reset(pickFlag(target))}>↻ New flag</button>
@@ -234,6 +236,9 @@ export function FlagGame() {
             onPick={(i) => { if (!playing) { setIndex(i); setStage(LAST_STAGE) } }} />
         </aside>
       </div>
+      <ModelCard model="minilm" game="flags">
+        <strong>Here,</strong> it works out which flag part you mean, so “moon shape” finds the crescent. Ordinary code handles colors, numbers and places, draws the flag, compares it with real ones and writes the chat replies.
+      </ModelCard>
     </main>
   )
 }

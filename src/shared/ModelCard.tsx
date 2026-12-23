@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react'
+
+const MODELS = {
+  minilm: {
+    name: 'MiniLM', full: 'all-MiniLM-L6-v2', url: 'https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2',
+    kind: 'Embedding model', size: '23 MB', parameters: '22.7 million', smaller: '7,700',
+    about: 'A language model that reads but can\'t write. It turns text into 384 numbers that stand for its meaning, so texts that mean similar things get similar numbers. It learned from over a billion pairs of sentences.',
+  },
+  stories: {
+    name: 'Stories 15M', full: 'llama2.c stories15M', url: 'https://huggingface.co/Xenova/llama2.c-stories15M',
+    kind: 'Text generator', size: '16 MB', parameters: '15.2 million', smaller: '11,500',
+    about: 'A language model that writes one word piece at a time, the same way chatbots do. It uses the Llama 2 design, shrunk down and trained only on simple children\'s stories. That\'s why it can tell a story but can\'t answer questions.',
+  },
+}
+type Name = keyof typeof MODELS
+
+/** Sits in a game's header and jumps to the full explanation. */
+export function ModelBadge({ model }: { model: Name }) {
+  const { name, size } = MODELS[model]
+  const show = () => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(`about-${model}-${document.documentElement.dataset.game}`)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
+  }
+  return <button type="button" className="badge" onClick={show}>Runs on {name}, a {size} AI ↓</button>
+}
+
+/** What the model is, how small it is, and (as children) what it does in this game. */
+export function ModelCard({ model, game, children }: { model: Name; game: string; children: ReactNode }) {
+  const m = MODELS[model]
+  return (
+    <section className="model" id={`about-${model}-${game}`} aria-label="About the AI model">
+      <div>
+        <h2>The tiny AI behind this game</h2>
+        <p><strong>{m.name}</strong> (<a href={m.url} target="_blank" rel="noreferrer">{m.full}</a>). {m.about}</p>
+        <p>{children}</p>
+      </div>
+      <dl>
+        <div><dt>Type</dt><dd>{m.kind}</dd></div>
+        <div><dt>Download</dt><dd>{m.size}</dd></div>
+        <div><dt>Parameters, the numbers it learned</dt><dd>{m.parameters}</dd></div>
+        <div><dt>Compared with GPT-3's 175 billion</dt><dd>{m.smaller}× smaller</dd></div>
+      </dl>
+      <p className="note">It runs inside your browser, on your own device. There's no server, and nothing you type is sent anywhere. The first load also fetches about 7 MB of code that runs the model.</p>
+    </section>
+  )
+}

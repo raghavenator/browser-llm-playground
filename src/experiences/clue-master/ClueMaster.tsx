@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useModel } from '../../llm/useModel.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
+import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
 import { clueProblem, MAX_CLUES, newBoard, takeTurn, YOURS, type Turn } from './rules.ts'
@@ -108,6 +109,7 @@ export function ClueMaster() {
         <div>
           <h1>Clue Master</h1>
           <p>Get the AI to find your {YOURS} words in {MAX_CLUES} clues. Keep it away from the trap.</p>
+          <ModelBadge model="minilm" />
         </div>
         <div className="head-side">
           <button type="button" disabled={busy} onClick={restart}>↻ New board</button>
@@ -158,6 +160,9 @@ export function ClueMaster() {
           <Thinking turn={turn} stage={stage} />
         </aside>
       </div>
+      <ModelCard model="minilm" game="clues">
+        <strong>Here,</strong> it makes every pick by itself, by measuring how close your clue's meaning is to each word on the board. Ordinary code only runs the rules.
+      </ModelCard>
     </main>
   )
 }

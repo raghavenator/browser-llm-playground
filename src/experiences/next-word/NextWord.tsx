@@ -3,6 +3,7 @@ import { TEMPERATURES, type Temperature } from '../../llm/temperature.ts'
 import { useWriter } from '../../llm/useModel.ts'
 import type { Question, Written } from '../../llm/writer.ts'
 import { Confetti } from '../../shared/Confetti.tsx'
+import { ModelBadge, ModelCard } from '../../shared/ModelCard.tsx'
 import { ModelLoader } from '../../shared/ModelLoader.tsx'
 import { SpeedPicker, SPEEDS, useSpeed } from '../../shared/Speed.tsx'
 import { guessProblem, isSame, MAX_POINTS, OPENINGS, ROUNDS, scoreRound, type Round } from './rules.ts'
@@ -146,6 +147,7 @@ export function NextWord() {
         <div>
           <h1>Next Word</h1>
           <p>The AI writes a story one word at a time. Guess its next word, and your word goes into the story.</p>
+          <ModelBadge model="stories" />
         </div>
         <div className="head-side">
           <button type="button" disabled={state.status !== 'ready'} onClick={restart}>↻ New story</button>
@@ -210,6 +212,9 @@ export function NextWord() {
           <Thinking question={round?.question ?? (phase === 'asking' || phase === 'checking' ? question : undefined)} round={round} stage={stage} temperature={temperature} />
         </aside>
       </div>
+      <ModelCard model="stories" game="next-word">
+        <strong>Here,</strong> it writes every word of the story except the opening line and your guesses, and works out the odds you see. Ordinary code picks where to stop and keeps score.
+      </ModelCard>
     </main>
   )
 }

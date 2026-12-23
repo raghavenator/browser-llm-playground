@@ -193,6 +193,19 @@ mark { background: var(--marker); color: inherit; border-radius: 5px; padding: 1
 .setting { grid-template-columns: auto 1fr; align-items: center; gap: 6px 14px; }
 .setting .note { grid-column: 1 / -1; }
 
+/* About the model */
+header .badge { margin-top: 12px; padding: 3px 12px; font-size: .9rem; border-radius: 99px; }
+.model { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 32px; margin-top: 44px; padding: 26px 28px; background: var(--accent-soft); border-radius: 16px; scroll-margin-top: 16px; }
+[data-game=clues] .model { border-radius: 4px; }
+.model > div { display: grid; gap: 12px; align-content: start; }
+.model h2 { font-size: 1.5rem; }
+.model a { color: inherit; }
+.model dl { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; align-content: start; }
+.model dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.model dt { color: var(--ink); }
+.model dd { font-size: 1.45rem; }
+.model .note { grid-column: 1 / -1; color: var(--ink); }
+
 /* How it's thinking */
 aside { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; min-height: 480px; align-content: start; }
 .aside-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
@@ -235,12 +248,13 @@ data { text-align: right; font-variant-numeric: tabular-nums; }
 .confetti i { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 2px; opacity: 0; animation: fall 2.4s ease-in both; }
 @keyframes fall { from { opacity: 1; transform: none; } 85% { opacity: 1; } to { opacity: 0; transform: translate(var(--drift), 105vh) rotate(var(--turn)); } }
 
-@media (max-width: 860px) { .columns { grid-template-columns: minmax(0, 1fr); } aside { min-height: 0; } }
+@media (max-width: 860px) { .columns, .model { grid-template-columns: minmax(0, 1fr); } aside { min-height: 0; } }
 @media (max-width: 560px) {
   main { padding-inline: 16px; } .top-inner { padding: 10px 16px 0; align-items: start; }
   .menu a { padding: 4px 10px; font-size: .95rem; } .menu { margin-left: -10px; }
   header { flex-direction: column; align-items: stretch; padding: 14px 0 20px; margin-bottom: 38px; } .head-side { justify-content: space-between; }
   .board { gap: 10px 7px; } .card { font-size: .85rem; min-height: 72px; } .rounds li { width: 38px; height: 37px; font-size: .85rem; } .card small { font-size: .75rem; }
+  .model { padding: 20px 18px; } .model dd { font-size: 1.2rem; }
   .flags { gap: 10px; } .story { padding: 20px 18px 20px 32px; font-size: 1.15rem; min-height: 200px; } .story::before { left: 13px; } aside { padding: 16px; }
   .guesses li { grid-template-columns: 38px 6rem 1fr 2.6rem; gap: 8px; } .bars li { grid-template-columns: 8.5rem 1fr 2.4rem; gap: 8px; }
 }
