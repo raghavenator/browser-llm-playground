@@ -1,7 +1,7 @@
 /** Checks that every bluff in Poker Face can be pulled off, and that showing the real mood gets caught: npm run eval:poker */
 import { loadFeeler } from '../src/llm/feeler.ts'
 import { HANDS } from '../src/experiences/poker-face/hands.ts'
-import { deal, HANDS_PER_GAME, join, messageProblem, MOODS, readMessage } from '../src/experiences/poker-face/rules.ts'
+import { deal, HANDS_PER_GAME, join, messageProblem, MOOD_LIST, MOODS, readMessage } from '../src/experiences/poker-face/rules.ts'
 
 const fail = (m: string) => { console.log(`PROBLEM: ${m}`); process.exitCode = 1 }
 const feeler = await loadFeeler('cpu')
@@ -31,4 +31,11 @@ for (const [text, ok] of [['What a sweater, wow.', true], ['I love this sweater'
   if (!messageProblem(text, sweater) !== ok) fail(`"${text}" should be ${ok ? 'allowed' : 'refused'}`)
 const first = deal()
 if (new Set([...first, ...deal(first)]).size !== HANDS_PER_GAME * 2) fail('hands repeat between games')
+const asked = new Map(MOOD_LIST.map((m) => [m, 0]))
+for (let i = 0, game = first; i < 2000; i++) {
+  game = deal(game)
+  if (new Set(game.map((h) => h.fake)).size !== HANDS_PER_GAME) { fail('a game asks for the same mood twice'); break }
+  game.forEach((h) => asked.set(h.fake, asked.get(h.fake)! + 1))
+}
+console.log(`Moods asked for: ${[...asked].map(([m, n]) => `${m} ${Math.round(n / 100)}%`).join(', ')}`)
 if (HANDS.some((h) => h.feel === h.fake)) fail('a hand fakes the real mood')

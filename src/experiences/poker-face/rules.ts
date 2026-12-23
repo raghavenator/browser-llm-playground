@@ -43,9 +43,14 @@ export interface Read {
   ms: number
 }
 
+const draw = <T,>(from: T[]) => from.splice(Math.floor(Math.random() * from.length), 1)[0]
+/** Five hands that each fake a different mood, with none from the last game. */
 export function deal(last: Hand[] = []) {
-  const left = HANDS.filter((h) => !last.includes(h))
-  return Array.from({ length: HANDS_PER_GAME }, () => left.splice(Math.floor(Math.random() * left.length), 1)[0])
+  const moods = [...MOOD_LIST]
+  return Array.from({ length: HANDS_PER_GAME }, () => {
+    const mood = draw(moods)
+    return draw(HANDS.filter((h) => h.fake === mood && !last.includes(h)))
+  })
 }
 
 export const join = (opening: string, ending: string) => opening + (/^[,.!?]/.test(ending) ? '' : ' ') + ending
