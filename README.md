@@ -1,5 +1,7 @@
 # Browser AI playground
 
+**Play it here: https://raghavenator.github.io/browser-llm-playground/**
+
 Small AI games that run entirely in the browser. No server, no API keys.
 
 **Flag Describer**: describe a flag in words. MiniLM (`all-MiniLM-L6-v2`, 23 MB) works out which flag parts you mean, code draws them, and the drawing is matched against 56 real flags. A side panel shows each step with the real numbers.
